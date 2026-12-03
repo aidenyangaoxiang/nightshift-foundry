@@ -14,6 +14,8 @@ An original pixel-art, top-down roguelite shooter. Take control of a repair robo
 | Aim and fire | Mouse and left mouse button |
 | Dash | Space |
 | Pick up items, open containers, and enter doors | E |
+| Use a repair pack | Q |
+| Activate the equipped skill | F |
 | Open or close the backpack | B |
 | Switch weapons | 1–6 |
 | Pause, then save and return to the office | Esc |
@@ -63,6 +65,18 @@ Hazards change position between rooms and leave a safe route around them. Jungle
 
 The home screen is the maintenance office. The left door opens the hero gallery, the top door opens the monster bestiary, the bottom door opens the permanent armory, and the right door starts a challenge. Browse the full bestiary or filter it by theme. Entries stay gray until you encounter their enemy in combat. Your first encounter with each enemy and first unlock of each hero show illustrated reveal cards. Combat pauses while a reveal is open. The armory and pre-room loadout display pixel previews of the corresponding weapons. The office, each of the 21 map themes, and the reactor boss have distinct synthesized music loops. Music and sound effects have independent controls. Walking and selecting interface controls produce brief synthesized sound effects.
 
+### Supply shop
+
+Use the amber terminal in the office to buy supplies with gold. Repair packs cost 4 gold each. Press **Q** to spend one and restore up to 3 HP. Packs remain in stock until used.
+
+Each skill is a permanent unlock. Equip one at the shop before starting a run, then press **F** to activate it. Resuming a saved run keeps its equipped skill and cooldown. Any repair packs you buy before resuming are available immediately.
+
+| Skill | Gold | Effect | Cooldown |
+| --- | ---: | --- | ---: |
+| Emergency Shield | 14 | Absorb the next hit | 22 s |
+| Shock Pulse | 20 | Deal 42 damage within 104 pixels to enemies in line of sight | 18 s |
+| Fire Control Overclock | 24 | Reduce time between shots by 30% for 5 seconds | 24 s |
+
 ## Heroes and progression
 
 The home screen shows **21 playable robots, one for each chapter theme**, each with a portrait, base stats, and a starting weapon. The maintenance robot is available immediately. Spend gold to unlock the other robots and level up each unlocked hero independently.
@@ -82,7 +96,7 @@ At level 5, the cumulative bonuses are **+2 maximum HP, +20% weapon damage, and 
 - A successful shot drops **1 silver**. Move close to collect it before leaving the room.
 - Exchange **50 silver for 1 gold** on the home screen.
 
-Your collected currency, hero unlocks, hero levels, selected hero, chapter progress, and armory (including weapon levels) are saved in your current browser. During a run, press Esc and choose **Save and return to the office**. Use **Resume shift** in the office to continue the same room and wave with your health, enemies, and gear intact. The game also autosaves during play and when the page closes or goes into the background. Previous-version run saves still open at their recorded room checkpoint. Starting a new run replaces the current run save.
+Your collected currency, hero unlocks, hero levels, selected hero, chapter progress, armory (including weapon levels), and supplies are saved in your current browser. During a run, press Esc and choose **Save and return to the office**. Use **Resume shift** in the office to continue the same room and wave with your health, enemies, and gear intact. The game also autosaves during play and when the page closes or goes into the background. Previous-version run saves still open at their recorded room checkpoint. Starting a new run replaces the current run save.
 
 ## License
 

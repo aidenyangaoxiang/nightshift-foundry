@@ -348,7 +348,36 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 .office-save{justify-content:space-between;margin:0 0 14px;padding:9px 12px;border:1px solid #4a7765;background:#192d26}
 .office-save button{margin:0;min-height:40px;color:#eefbf2;border-color:#9fe7ab;background:#295039}
 .office-save button:hover,.office-save button:focus-visible{color:#122a1c;background:#a8edab}
+.office-supply{left:50%;top:65%;--door-color:#efbf79;color:#ffe4b4;background:#322b22ee}
+.supply-view{max-width:1100px;margin:auto}
+.supply-group{margin:18px 0}
+.supply-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:10px}
+.supply-group-head h2,.supply-card h3{margin:0;color:#f2f0de;font:400 23px/1.25 var(--display)}
+.supply-group-head p{margin:0;color:#b6c9bc;font-size:13px}
+.supply-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.supply-card{min-width:0;display:grid;align-content:start;gap:9px;padding:13px;border:1px solid #405752;background:#152326}
+.supply-card.equipped{border-color:#8fb885;background:#1a2b24;box-shadow:inset 0 3px #8fb885}
+.supply-card .supply-art{display:block;width:100%;height:80px;object-fit:contain;border:1px solid #394b45;image-rendering:pixelated;background:radial-gradient(circle,#31453f,#111c1e 80%)}
+.supply-card.locked .supply-art{filter:grayscale(1) brightness(.86)}
+.supply-card p{margin:0;color:#c1d1c6;font-size:13px;line-height:1.55}
+.supply-card .supply-meta{color:#f0ce99;font:700 12px/1.5 var(--mono)}
+.supply-card .quiet{min-height:40px;color:#ffe4b4;border-color:#70583b;background:#2c271e}
+.supply-card .quiet:hover,.supply-card .quiet:focus-visible{color:#1e2318;background:#f2ce92;border-color:#f2ce92}
+.supply-grid .supply-card{grid-template-rows:auto auto 1fr auto auto}
+.supply-repair{grid-template-columns:minmax(85px,148px) minmax(0,1fr) max-content;align-items:center}
+.supply-repair h3{margin-bottom:4px}
+.supply-repair .supply-meta{margin-top:7px}
+.supply-status{min-height:1.5em;color:#ddcea4;font-size:14px}
+@media(max-width:640px){.supply-grid{grid-template-columns:1fr}.supply-repair{grid-template-columns:92px minmax(0,1fr)}.supply-repair button{grid-column:1/-1}}
 .coin-feedback{position:fixed;z-index:12;top:18px;left:50%;transform:translateX(-50%);margin:0;max-width:calc(100% - 24px);width:max-content;padding:10px 14px;border:1px solid #be875d;border-left:4px solid #f2be81;background:#362820;color:#ffe0b5;box-shadow:0 6px 20px #0007;font-size:14px;pointer-events:none}
+.battle-supplies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 10px;border-bottom:1px solid #365653;background:#142325}
+.battle-supplies button{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;min-width:0;min-height:40px;padding:4px 8px;border:1px solid #547769;background:#203733;color:#ecf8ee;font-size:13px;text-align:left}
+.battle-supplies button:hover{background:#2d4840;border-color:#8ed7a8}
+.battle-supplies button:focus-visible{outline:2px solid #b9f8cc;outline-offset:1px}
+.battle-supplies button:disabled{opacity:.58}
+.battle-supplies .buff-active{border-color:#d4a5f8;color:#f2d6ff}
+.battle-supply-label{min-width:0;white-space:nowrap}.battle-supply-status{color:#bcebcf;text-align:right}.battle-supply-label kbd{margin-right:5px}
+@media(max-width:530px){.battle-supplies{gap:5px;padding:5px 6px}.battle-supplies button{font-size:12px;gap:3px;padding-inline:4px}.battle-supply-label kbd{margin-right:3px}}
 </style>
 </head>
 <body>
@@ -363,7 +392,20 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 <button type="button" class="office-door door-west" id="heroDoor"><b>英雄图鉴</b></button>
 <button type="button" class="office-door door-south" id="armoryDoor"><b>永久武器库</b></button>
 <button type="button" class="office-door door-east" id="start"><b>进入挑战</b></button>
+<button type="button" class="office-door office-supply" id="supplyTerminal"><b>补给商店</b></button>
 </div>
+</section>
+<section id="supplyView" class="supply-view" aria-labelledby="supplyTitle" hidden>
+<div class="catalog-head"><h1 id="supplyTitle">补给商店</h1></div>
+<section class="supply-group" aria-labelledby="supplyRepairTitle">
+<div class="supply-group-head"><h2 id="supplyRepairTitle">消耗品</h2></div>
+<article class="supply-card supply-repair"><canvas id="repairPackArt" class="supply-art" width="96" height="60" aria-hidden="true"></canvas><div><h3>修复包</h3><p id="repairPackDetails"></p><p id="repairPackCount" class="supply-meta"></p></div><button class="quiet" id="buyRepairPack" type="button"></button></article>
+</section>
+<section class="supply-group" aria-labelledby="supplySkillTitle">
+<div class="supply-group-head"><h2 id="supplySkillTitle">主动技能</h2><p>出发前最多装备 1 项 · 按 <kbd>F</kbd> 使用</p></div>
+<div id="supplySkills" class="supply-grid"></div>
+</section>
+<p id="supplyStatus" class="supply-status" role="status"></p>
 </section>
 <section id="armoryView" hidden><div class="catalog-head"><h1>永久武器库</h1><span id="armoryCount"></span></div><div class="armory"><label for="shopTheme">选择武器来源</label><select id="shopTheme"></select><div id="armoryList" class="armory-list"></div><p id="armoryFeedback" aria-live="polite"></p></div></section>
 <section id="monsterView" hidden><div class="catalog-head"><h1>怪物图鉴</h1></div><div class="bestiary-tools"><label for="bestiaryTheme">按主题查找</label><select id="bestiaryTheme"></select><span id="bestiaryCount"></span></div><div id="bestiaryGrid" class="bestiary-groups"></div></section>
@@ -375,6 +417,10 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 <div class="layout" id="gameLayout" hidden>
 <main class="machine" aria-label="游戏终端">
 <div class="hud"><div><small>机体完整度</small><div class="life" id="life"></div></div><div><small>冲刺</small><div id="dash" class="num">就绪</div></div><div><small>击毁目标</small><div id="kills" class="num">00</div></div><div class="status" id="status">待命</div></div>
+<div class="battle-supplies" aria-label="战斗补给和主动技能">
+<button id="battleRepair" type="button" aria-keyshortcuts="Q"><span class="battle-supply-label"><kbd>Q</kbd>修复包</span><span class="battle-supply-status">剩余 <b id="battleRepairStock">0</b></span></button>
+<button id="battleSkill" type="button" aria-keyshortcuts="F"><span class="battle-supply-label"><kbd>F</kbd><span id="battleSkillName">主动技能</span></span><span class="battle-supply-status" id="battleSkillStatus">未装备</span></button>
+</div>
 <div class="stage">
 <canvas id="game" width="640" height="400" role="img" aria-label="俯视角地下工厂战斗区"></canvas>
 <div class="toast" id="toast" hidden></div>
@@ -1662,6 +1708,13 @@ const ELITES=[
 let muted=false, musicMuted=false, audio, musicBus;
 try { muted=localStorage.getItem('nightshift-muted')==='1';musicMuted=localStorage.getItem('nightshift-music-muted')==='1'; } catch {}
 const PROFILE_KEY='nightshift-profile-v1', SILVER_RATE=50, KILLS_PER_COIN=3;
+const REPAIR_PACK_COST=4, REPAIR_PACK_HEAL=3;
+const SUPPLY_SKILLS=[
+ {id:'shield',name:'应急护盾',cost:14,cooldown:22,description:'抵消下一次伤害，护盾存在时无法重复启动。'},
+ {id:'burst',name:'冲击脉冲',cost:20,cooldown:18,description:'对 104 像素内未被掩体挡住的敌人造成 42 点伤害。'},
+ {id:'overclock',name:'火控超频',cost:24,cooldown:24,description:'5 秒内射击间隔缩短 30%。'}
+];
+const skillById=id=>SUPPLY_SKILLS.find(skill=>skill.id===id);
 const HERO_LEVELS=[
  {hp:0,damage:0,dash:1},
  {hp:1,damage:0,dash:1,cost:6,icon:'♥',effect:'最大生命 +1'},
@@ -1678,7 +1731,7 @@ const WEAPON_LEVELS=[
 ];
 const heroLevel=(data,id)=>data.levels[id]??1;
 const weaponLevel=(data,id)=>data.weaponLevels[id]??1;
-const blankProfile=()=>({kills:0,gold:0,silver:0,unlocked:[HEROES[0].id],selected:HEROES[0].id,cleared:0,mapPermits:[],mapClears:[],reactorClear:false,seenMonsters:[],weapons:[],loadout:[],levels:{[HEROES[0].id]:1},weaponLevels:{}});
+const blankProfile=()=>({kills:0,gold:0,silver:0,unlocked:[HEROES[0].id],selected:HEROES[0].id,cleared:0,mapPermits:[],mapClears:[],reactorClear:false,seenMonsters:[],weapons:[],loadout:[],repairPacks:0,skills:[],selectedSkill:null,levels:{[HEROES[0].id]:1},weaponLevels:{}});
 function readProfile(fallback){
  try{
   const data=JSON.parse(localStorage.getItem(PROFILE_KEY));
@@ -1694,8 +1747,10 @@ function readProfile(fallback){
   const loadout=Array.isArray(data.loadout)?[...new Set(data.loadout)].filter(id=>weaponById(id)).slice(0,MAX_BAG_SIZE):[];
   const seenMonsters=Array.isArray(data.seenMonsters)?[...new Set(data.seenMonsters)].filter(id=>id==='boss'||Object.hasOwn(ENEMY_TYPES,id)):[];
   const validMaps=tags=>Array.isArray(tags)?[...new Set(tags)].filter(tag=>themePosition(tag)>=0):[];
+  const skills=SUPPLY_SKILLS.filter(skill=>Array.isArray(data.skills)&&data.skills.includes(skill.id)).map(skill=>skill.id);
+  const selectedSkill=skills.includes(data.selectedSkill)?data.selectedSkill:null;
   return {kills:total(data.kills),gold:total(data.gold),silver:total(data.silver),unlocked,levels,weapons,weaponLevels,loadout,seenMonsters,
-   mapPermits:validMaps(data.mapPermits),mapClears:validMaps(data.mapClears),cleared:clamp(total(data.cleared),0,THEMES.length),reactorClear:data.reactorClear===true,selected:unlocked.includes(data.selected)?data.selected:unlocked[0]};
+   repairPacks:total(data.repairPacks),skills,selectedSkill,mapPermits:validMaps(data.mapPermits),mapClears:validMaps(data.mapClears),cleared:clamp(total(data.cleared),0,THEMES.length),reactorClear:data.reactorClear===true,selected:unlocked.includes(data.selected)?data.selected:unlocked[0]};
  }catch{return fallback;}
 }
 let profile=readProfile(blankProfile());
@@ -1720,21 +1775,114 @@ function showCatalog(view){
  homeView=view;updateHUD();
  if(view==='monster')renderBestiary();
  else if(view==='armory')renderArmory();
+ else if(view==='supply')renderSupplyShop();
  else renderHome();
 }
 $('monsterDoor').onclick=()=>showCatalog('monster');
 $('armoryDoor').onclick=()=>showCatalog('armory');
 $('heroDoor').onclick=()=>showCatalog('hero');
+$('supplyTerminal').onclick=()=>{showCatalog('supply');$('buyRepairPack').focus();};
 function ownedWeaponIds(data){
  return new Set([...data.weapons,...HEROES.filter(hero=>data.unlocked.includes(hero.id)).map(hero=>weaponId(WEAPONS[hero.weaponIndex]))]);
 }
 function weaponDisplayName(weapon){return `${weapon.name} · ${weaponLevel(profile,weaponId(weapon))} 级`;}
+function drawSupplyIcon(canvas,id){
+ const c=canvas.getContext('2d');
+ if(!c)return;
+ c.clearRect(0,0,96,60);c.save();c.translate(48,29);
+ rect(c,'#0a1417',-26,20,52,5);
+ if(id==='repair'){
+  rect(c,'#142b32',-25,-16,50,36);rect(c,'#94b5a5',-22,-13,44,29);
+  rect(c,'#d3e4cf',-22,-13,44,5);rect(c,'#4c6b63',-22,12,44,4);
+  rect(c,'#243935',-11,-21,22,7);rect(c,'#709c8b',-8,-19,16,4);
+  rect(c,'#455954',-17,-12,4,27);rect(c,'#455954',13,-12,4,27);
+  rect(c,'#9b574f',-5,-9,10,19);rect(c,'#9b574f',-10,-4,20,9);
+ }else if(id==='shield'){
+  poly(c,'#1a383c',[[-23,-15],[0,-23],[23,-15],[18,8],[0,22],[-18,8]]);
+  poly(c,'#7de9d9',[[-19,-12],[0,-18],[19,-12],[14,6],[0,17],[-14,6]]);
+  poly(c,'#235c62',[[0,-15],[15,-10],[11,5],[0,13]]);
+  rect(c,'#f0ffff',-2,-8,4,14);
+ }else if(id==='burst'){
+  for(const radius of [25,18]){
+   c.strokeStyle=radius===25?'#925837':'#fadc99';c.lineWidth=3;
+   c.beginPath();c.arc(0,0,radius,0,TAU);c.stroke();
+  }
+  poly(c,'#f59562',[[0,-14],[5,-5],[14,0],[5,4],[0,14],[-4,4],[-14,0],[-4,-5]]);
+  rect(c,'#fff3c2',-3,-3,6,6);
+ }else{
+  rect(c,'#324258',-20,-17,40,34);rect(c,'#1b2b43',-15,-12,30,24);
+  for(const x of [-24,20])for(const y of [-12,-2,8])rect(c,'#8196bb',x,y,4,4);
+  poly(c,'#b8afff',[[1,-19],[-11,3],[-2,3],[-5,19],[12,-5],[3,-5],[9,-19]]);
+ }
+ c.restore();
+}
+function renderSupplyShop(message=''){
+ $('repairPackCount').textContent=`库存 ${profile.repairPacks} 个`;
+ $('repairPackDetails').textContent=`按 Q 消耗 1 个，最多恢复 ${REPAIR_PACK_HEAL} 格生命。`;
+ $('buyRepairPack').textContent=`购买 · ${REPAIR_PACK_COST} 金币`;
+ drawSupplyIcon($('repairPackArt'),'repair');
+ $('supplySkills').innerHTML=SUPPLY_SKILLS.map(skill=>{
+  const owned=profile.skills.includes(skill.id), equipped=profile.selectedSkill===skill.id;
+  const action=equipped?'卸下':owned?'装备':`解锁 · ${skill.cost} 金币`;
+  return `<article class="supply-card ${equipped?'equipped':owned?'':'locked'}"><canvas id="supply-art-${skill.id}" class="supply-art" width="96" height="60" aria-hidden="true"></canvas><h3>${skill.name}</h3><p>${skill.description}</p><p class="supply-meta">${skill.cooldown} 秒冷却${equipped?' · 已装备':''}</p><button type="button" class="quiet" id="shop-skill-${skill.id}" aria-label="${skill.name} · ${action}">${action}</button></article>`;
+ }).join('');
+ for(const skill of SUPPLY_SKILLS){
+  const id='shop-skill-'+skill.id;
+  drawSupplyIcon($('supply-art-'+skill.id),skill.id);
+  $(id).onclick=()=>{
+   const message=profile.skills.includes(skill.id)?equipSkill(profile.selectedSkill===skill.id?null:skill.id):buySkill(skill.id);
+   updateBalance();renderSupplyShop(message);$(id).focus();
+  };
+ }
+ $('supplyStatus').textContent=message;
+}
+$('buyRepairPack').onclick=()=>{
+ const message=buyRepairPack();updateBalance();renderSupplyShop(message);
+};
 let coinFeedbackUntil=0;
 function insufficientGold(cost,balance){
  const message=`金币不足，还差 ${cost-balance} 金币。`;
  const feedback=$('coinFeedback');
  feedback.hidden=false;feedback.textContent=message;coinFeedbackUntil=clock+2.8;
  return message;
+}
+const SUPPLY_SAVE_ERROR='无法保存补给记录，本次操作未生效。';
+function saveSupplyChange(changes){
+ const next={...profile,...changes};
+ try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next));}catch{return false;}
+ profile=next;
+ return true;
+}
+function buyRepairPack(){
+ profile=readProfile(profile);
+ if(profile.gold<REPAIR_PACK_COST)return insufficientGold(REPAIR_PACK_COST,profile.gold);
+ if(profile.repairPacks>=Number.MAX_SAFE_INTEGER)return '修复包库存已达上限。';
+ const repairPacks=profile.repairPacks+1;
+ if(!saveSupplyChange({gold:profile.gold-REPAIR_PACK_COST,repairPacks}))return SUPPLY_SAVE_ERROR;
+ return `已购买修复包，库存 ${repairPacks}。`;
+}
+function buySkill(id){
+ const skill=skillById(id);
+ if(!skill)return '找不到这项技能。';
+ profile=readProfile(profile);
+ if(profile.skills.includes(id))return `${skill.name} 已解锁。`;
+ if(profile.gold<skill.cost)return insufficientGold(skill.cost,profile.gold);
+ if(!saveSupplyChange({gold:profile.gold-skill.cost,skills:[...profile.skills,id]}))return SUPPLY_SAVE_ERROR;
+ return `已永久解锁 ${skill.name}，可点击装备。`;
+}
+function equipSkill(id){
+ const remove=id===null||id==='';
+ const skill=remove?null:skillById(id);
+ if(!remove&&!skill)return '找不到这项技能。';
+ profile=readProfile(profile);
+ if(skill&&!profile.skills.includes(id))return '请先解锁这项技能。';
+ const selectedSkill=skill?.id??null;
+ if(selectedSkill!==profile.selectedSkill&&!saveSupplyChange({selectedSkill}))return SUPPLY_SAVE_ERROR;
+ return skill?`已装备 ${skill.name}。`:'已卸下主动技能。';
+}
+function spendRepairPack(){
+ profile=readProfile(profile);
+ return profile.repairPacks>0&&saveSupplyChange({repairPacks:profile.repairPacks-1});
 }
 function shopPrice(weapon){return weapon.cost??8+WEAPONS.indexOf(weapon)*2;}
 function buyWeapon(id){
@@ -1944,19 +2092,21 @@ window.addEventListener('storage',e=>{
  if(mode==='menu'&&homeView==='hero')renderHome();
  else if(mode==='menu'&&homeView==='monster'){updateBalance();renderBestiary();}
  else if(mode==='menu'&&homeView==='armory'){updateBalance();renderArmory();}
+ else if(mode==='menu'&&homeView==='supply'){updateBalance();renderSupplyShop();}
  else updateBalance();
 });
-const newPlayer=(hero=HEROES[0])=>{
+const ownedActiveSkill=id=>profile.skills.includes(id)?skillById(id):undefined;
+const newPlayer=(hero=HEROES[0],skill=null)=>{
  const weapon=WEAPONS[hero.weaponIndex], level=heroLevel(profile,hero.id), bonus=HERO_LEVELS[level-1];
  const hp=hero.hp+bonus.hp;
- return {hero,level,x:76,y:200,r:10,hp,maxHp:hp,bag:[weapon],equipped:0,weapon,speed:hero.speed,damage:hero.damage*(1+bonus.damage),fireMult:hero.fireMult,dashCd:hero.dashCd*bonus.dash,phase:0,ram:0,inv:0,flash:0,shot:0,dash:0,dashLeft:0,stepDistance:0,leftFoot:false,dx:1,dy:0,angle:0,armor:hero.armor,shield:hero.armor};
+ return {hero,level,activeSkill:ownedActiveSkill(skill)?.id??null,skillCooldown:0,overclock:0,x:76,y:200,r:10,hp,maxHp:hp,bag:[weapon],equipped:0,weapon,speed:hero.speed,damage:hero.damage*(1+bonus.damage),fireMult:hero.fireMult,dashCd:hero.dashCd*bonus.dash,phase:0,ram:0,inv:0,flash:0,shot:0,dash:0,dashLeft:0,stepDistance:0,leftFoot:false,dx:1,dy:0,angle:0,armor:hero.armor,shield:hero.armor};
 };
 player=newPlayer();
 const CHECKPOINT_KEY='nightshift-checkpoint-v1';
 const CHECKPOINT_OWNER=globalThis.crypto?.randomUUID?.()??`tab-${Date.now()}-${Math.random()}`;
 const SAVED_NUMBERS=['level','hp','maxHp','speed','damage','fireMult','dashCd','phase','ram',
  'x','y','r','inv','flash','shot','dash','dashLeft','stepDistance','dx','dy','angle','zoneTime','exposure',
- 'terrainHit','terrainCharge','slideX','slideY'];
+ 'terrainHit','terrainCharge','slideX','slideY','skillCooldown','overclock'];
 const SAVED_FLAGS=['leech','armor','shield','split','shock','leftFoot'];
 const CHECKPOINT_MODES=['play','pause','bag','upgrade','loadout'];
 let nextCheckpointAt=0, claimCheckpoint=false;
@@ -1996,7 +2146,7 @@ function saveCheckpoint(){
    }
    return {...bullet,hit:enemyRefs(hit),shot};
   });
-  const state={version:2,owner:CHECKPOINT_OWNER,tag:activeTheme.tag,room,phase,view:mode,hero:player.hero.id,
+  const state={version:2,owner:CHECKPOINT_OWNER,tag:activeTheme.tag,room,phase,view:mode,hero:player.hero.id,activeSkill:player.activeSkill,
    bag:player.bag.map(weaponId),equipped:player.equipped,modules:chosen.map(module=>MODULES.indexOf(module)),
    options:options.map(module=>MODULES.indexOf(module)),kills,shots,runTime,clock,shake,wave:{...wave},
    stats:Object.fromEntries([...SAVED_NUMBERS,...SAVED_FLAGS].map(key=>[key,player[key]])),
@@ -2037,9 +2187,11 @@ function resumeRun(){
  if(!state)return;
  profile=readProfile(profile);
  activeTheme=THEMES[themePosition(state.tag)];rooms=activeTheme.rooms.slice();
- player=newPlayer(HEROES.find(hero=>hero.id===state.hero));
+ player=newPlayer(HEROES.find(hero=>hero.id===state.hero),state.activeSkill);
  for(const key of SAVED_NUMBERS)if(Number.isFinite(state.stats[key]))player[key]=state.stats[key];
  for(const key of SAVED_FLAGS)if(typeof state.stats[key]==='boolean')player[key]=state.stats[key];
+ player.skillCooldown=clamp(player.skillCooldown,0,skillById(player.activeSkill)?.cooldown??0);
+ player.overclock=player.activeSkill==='overclock'?clamp(player.overclock,0,OVERCLOCK_SECONDS):0;
  player.bag=state.bag.map(weaponById).filter(Boolean).slice(0,bagSize(player.level));
  player.equipped=Number.isInteger(state.equipped)?clamp(state.equipped,0,player.bag.length-1):0;
  player.weapon=player.bag[player.equipped];
@@ -2262,8 +2414,9 @@ function updateHUD(){
  updateCheckpointControl();
  $('officeView').hidden=homeView!=='office';$('heroView').hidden=homeView!=='hero';
  $('monsterView').hidden=homeView!=='monster';$('armoryView').hidden=homeView!=='armory';
+ $('supplyView').hidden=homeView!=='supply';
  $('homeNav').disabled=!(home&&homeView!=='office')&&!['select','win','loss'].includes(mode);
- updateBalance();
+ updateBalance();refreshBattleSupplies();
  const {hp,maxHp}=player;
  $('life').setAttribute('aria-label',`生命 ${hp} / ${maxHp}`);
  $('life').innerHTML=Array.from({length:maxHp},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('');
@@ -2308,6 +2461,69 @@ function updateHUD(){
  const next=phase==='combat'?combat:phase==='reward'?'从三项模块中选择一项。':drops.length?'靠近'+(gift?'礼物或补给':'补给')+'按 E 互动，或前往右侧舱门。':'靠近右侧舱门，按 E 进入下一间。';
  $('objective').textContent=['menu','select'].includes(mode)?'通关当前地图，解锁下一张。':mode==='win'?'地图已通关，武器收藏已保存。':mode==='loss'?'检修中断，可返回办公室。':next;
 }
+const SUPPLY_BURST_RADIUS=104, SUPPLY_BURST_DAMAGE=42;
+const OVERCLOCK_SECONDS=5, OVERCLOCK_DELAY_MULTIPLIER=.70;
+function refreshBattleSupplies(){
+ const skill=skillById(player.activeSkill);
+ const packs=String(profile.repairPacks);
+ const boost=player.overclock>0?'生效中 · '+Math.ceil(player.overclock)+' 秒':'';
+ const cooldown=player.skillCooldown>0?'冷却 '+Math.ceil(player.skillCooldown)+' 秒':'';
+ const status=skill?(boost||cooldown||(skill.id==='shield'&&player.shield?'护盾已生效':'就绪')):'未装备';
+ if($('battleRepairStock').textContent!==packs)$('battleRepairStock').textContent=packs;
+ if($('battleSkillName').textContent!==(skill?.name??'主动技能'))$('battleSkillName').textContent=skill?.name??'主动技能';
+ if($('battleSkillStatus').textContent!==status)$('battleSkillStatus').textContent=status;
+ $('battleRepair').disabled=mode!=='play';
+ $('battleSkill').disabled=mode!=='play';
+ $('battleSkill').classList.toggle('buff-active',Boolean(boost));
+}
+function useRepairPack(){
+ if(mode!=='play'||revealQueue.length)return false;
+ if(player.hp>=player.maxHp){notice('机体完整度已满，修复包未消耗。');return false;}
+ const saved=activeTheme?loadCheckpoint():null;
+ if(saved?.owner&&saved.owner!==CHECKPOINT_OWNER){
+  notice('存档正在另一窗口使用，修复包未消耗。');return false;
+ }
+ if(!spendRepairPack()){
+  refreshBattleSupplies();
+  notice(profile.repairPacks>0?'无法保存使用记录，修复包未消耗。':'没有可用修复包，可在办公室购买。');
+  return false;
+ }
+ const restored=Math.min(REPAIR_PACK_HEAL,player.maxHp-player.hp);
+ player.hp+=restored;
+ effects.push({type:'ring',x:player.x,y:player.y,r:30,time:.37,max:.37,color:'#8df4b3'});
+ burst(player.x,player.y,'#b3ffb8',19,78);tone(560,.21,'triangle',.065,820);
+ saveCheckpoint();updateHUD();notice('恢复 '+restored+' 点生命 · 修复包剩余 '+profile.repairPacks);
+ return true;
+}
+function useActiveSkill(){
+ if(mode!=='play'||revealQueue.length)return false;
+ const p=player, skill=skillById(p.activeSkill);
+ if(!skill){notice('没有装备主动技能，请在办公室配置下一局。');return false;}
+ if(p.skillCooldown>0){notice(skill.name+' · 冷却 '+Math.ceil(p.skillCooldown)+' 秒');return false;}
+ if(skill.id==='shield'&&p.shield){notice('护盾已生效，技能未进入冷却。');return false;}
+ const targets=skill.id==='burst'?enemies.filter(e=>e.hp>0&&dist(e,p)<=SUPPLY_BURST_RADIUS&&clearLine(p.x,p.y,e.x,e.y,2)):[];
+ if(skill.id==='burst'&&!targets.length){notice('冲击脉冲范围内没有可命中的敌人。');return false;}
+ p.skillCooldown=skill.cooldown;
+ if(skill.id==='shield'){
+  p.shield=true;
+  effects.push({type:'ring',x:p.x,y:p.y,r:36,time:.33,max:.33,color:'#9ee5ff'});
+  burst(p.x,p.y,'#c6f5ff',13,64);tone(320,.18,'triangle',.06,690);
+ }else if(skill.id==='burst'){
+  effects.push({type:'ring',x:p.x,y:p.y,r:SUPPLY_BURST_RADIUS,time:.38,max:.38,color:'#ffd281'});
+  for(const e of targets)hit(e,SUPPLY_BURST_DAMAGE);
+  burst(p.x,p.y,'#ffe2a5',29,180);tone(88,.22,'triangle',.11,40);shake=Math.max(shake,5);
+ }else if(skill.id==='overclock'){
+  p.overclock=OVERCLOCK_SECONDS;
+  if(p.shot>0)p.shot*=OVERCLOCK_DELAY_MULTIPLIER;
+  effects.push({type:'ring',x:p.x,y:p.y,r:40,time:.36,max:.36,color:'#e8bdff'});
+  burst(p.x,p.y,'#e8bdff',20,105);tone(420,.20,'triangle',.075,900);
+ }
+ saveCheckpoint();updateHUD();notice(skill.name+' · 已启动');
+ return true;
+}
+$('battleRepair').onclick=event=>{if(event?.detail)event.currentTarget.blur();useRepairPack();};
+$('battleSkill').onclick=event=>{if(event?.detail)event.currentTarget.blur();useActiveSkill();};
+
 function notice(message){$('toast').textContent=message;$('toast').hidden=false;toastUntil=clock+2.1;}
 function gameOverlay(tag,title,body,button,action){
  $('menu').className='menu compact';
@@ -2330,7 +2546,8 @@ function showThemePicker(){
  mode='select';mouse.held=false;keys.clear();rooms=[];activeTheme=null;pendingRoom=null;room=-1;map=dock;
  profile=readProfile(profile);
  $('menu').className='menu compact';
- $('menu').innerHTML=`<div class="kicker">SHIFT ROUTE</div><h2>选择地图</h2><div class="chapter-choice"><label for="themeChoice">主题地图</label><div class="select-wrap"><select id="themeChoice">${mapLabels(profile)}</select></div><p id="themePreview"></p></div><div id="mapPermit" class="map-permit" hidden><p id="mapPermitInfo"></p><button type="button" class="primary" id="buyMap">金币提前解锁</button></div><button class="primary" id="beginShift">${loadCheckpoint()?'开始新局，替换存档':'开始值夜'}</button>`;
+ const skill=skillById(profile.selectedSkill);
+ $('menu').innerHTML=`<div class="kicker">SHIFT ROUTE</div><h2>选择地图</h2><div class="chapter-choice"><label for="themeChoice">主题地图</label><div class="select-wrap"><select id="themeChoice">${mapLabels(profile)}</select></div><p id="themePreview"></p></div><div id="mapPermit" class="map-permit" hidden><p id="mapPermitInfo"></p><button type="button" class="primary" id="buyMap">金币提前解锁</button></div><p>修复包 ${profile.repairPacks} 个 · 主动技能 ${skill?.name??'未装备'}</p><button class="primary" id="beginShift">${loadCheckpoint()?'开始新局，替换存档':'开始值夜'}</button>`;
  const select=$('themeChoice');
  select.value=THEMES[Math.min(profile.cleared,THEMES.length-1)].tag;
  const preview=()=>{
@@ -2367,7 +2584,7 @@ function begin(tag){
  activeTheme=THEMES[index];
  rooms=activeTheme.rooms;
  lootOrder=shuffle(WEAPONS.filter(w=>!w.theme));
- kills=0;shots=0;chosen=[];runTime=0;claimCheckpoint=true;player=newPlayer(HEROES.find(hero=>hero.id===profile.selected));mouse.held=false;
+ kills=0;shots=0;chosen=[];runTime=0;claimCheckpoint=true;player=newPlayer(HEROES.find(hero=>hero.id===profile.selected),profile.selectedSkill);mouse.held=false;
  enterRoom(-1);
  return true;
 }
@@ -2606,6 +2823,10 @@ function interact(){
 $('bag').onclick=toggleBag;
 window.addEventListener('keydown',e=>{
  if(revealQueue.length||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='KeyQ'||e.code==='KeyF'){
+  if(mode==='play'){e.preventDefault();if(!e.repeat)(e.code==='KeyQ'?useRepairPack:useActiveSkill)();}
+  return;
+ }
  if((e.code==='Space'||e.code==='Enter')&&(e.target instanceof HTMLButtonElement||e.target?.tagName==='SELECT'))return;
  if(['Space','KeyW','KeyA','KeyS','KeyD','KeyE','Escape','Enter','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','KeyB'].includes(e.code))e.preventDefault();
  if(e.repeat)return;
@@ -2712,7 +2933,7 @@ const PELLET_ANGLES={scatter:[-.28,-.14,0,.14,.28],ice:[-.085,.085]};
 const weaponTuning=w=>WEAPON_LEVELS[weaponLevel(profile,weaponId(w))-1];
 const weaponDamage=w=>w.damage*weaponTuning(w).damage;
 const weaponDelay=w=>w.rate*weaponTuning(w).delay;
-const shotDelay=p=>weaponDelay(p.weapon)*p.fireMult;
+const shotDelay=p=>weaponDelay(p.weapon)*p.fireMult*(p.overclock>0?OVERCLOCK_DELAY_MULTIPLIER:1);
 const shotDamage=p=>weaponDamage(p.weapon)*p.damage;
 const WEAPON_TYPES={pulse:'单发',scatter:'散弹',bounce:'反弹',rail:'穿透',smg:'速射',blast:'爆炸',ice:'减速',arc:'连锁电弧',saw:'飞轮'};
 function weaponStatsMarkup(weapon,damage=weaponDamage(weapon),delay=weaponDelay(weapon)){
@@ -3107,6 +3328,10 @@ function walk(p,dt){
 }
 function update(dt){
  const p=player;
+ const wasBoosted=p.overclock>0;
+ p.overclock=Math.max(0,p.overclock-dt);p.skillCooldown=Math.max(0,p.skillCooldown-dt);
+ if(wasBoosted&&p.overclock===0)renderWeaponStats(p);
+ refreshBattleSupplies();
  runTime+=dt;p.inv=Math.max(0,p.inv-dt);p.flash=Math.max(0,p.flash-dt);p.dash=Math.max(0,p.dash-dt);p.shot-=dt;
  p.angle=Math.atan2(mouse.y-p.y,mouse.x-p.x);
  if(p.dashLeft>0){
@@ -3441,6 +3666,12 @@ function drawPlayer(p,showFlash=true){
  const {x,y}=p, colors=p.hero.colors;
  if(showFlash&&p.inv>0&&p.dashLeft<=0&&Math.floor(clock*24)%3===1)return;
  rect(ctx,'#070f12cc',x-11,y+8,25,5);
+ if(showFlash&&p.overclock>0){
+  for(let i=0;i<4;i++){
+   const a=clock*7+i*TAU/4;
+   rect(ctx,i%2?'#fcdbff':'#cf9eff',x+Math.cos(a)*17-1,y+Math.sin(a)*15-1,3,2);
+  }
+ }
  if(p.shield){ctx.strokeStyle='#9ee5ff9c';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,15,0,TAU);ctx.stroke();}
  const shift=Math.floor(p.x*.26+p.y*.21)%2;
  rect(ctx,'#162825',x-9,y+5,18,5);rect(ctx,'#789b84',x-7,y+6+shift,5,5);rect(ctx,'#789b84',x+3,y+7-shift,5,5);
@@ -3906,6 +4137,9 @@ function drawOffice(canvas){
  block('#18312f',305,176,3,8);block('#ffa879',305,175,3,2);
  block('#263d43',296,192,5,6);block('#263d43',336,192,5,6);
  block('#88b1a5',297,193,4,2);block('#88b1a5',336,193,4,2);
+ glow(320,253,50,'#d5a35e40');
+ cabinet(276,239,88,31);
+ block('#795b3d',286,243,67,3);block('#f4bd74',283,260,6,3);block('#f4bd74',351,260,6,3);
 }
 const revealQueue=[];
 const REVEAL_LABELS={monster:'首次遭遇',weapon:'新武器入库','weapon-level':'武器升级',hero:'英雄已解锁','hero-level':'英雄升级',map:'新地图已解锁'};
