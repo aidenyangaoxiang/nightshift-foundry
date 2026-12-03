@@ -18,6 +18,7 @@
 .hero-card .hero-level{color:#b8f3bd;font:750 12px var(--mono);letter-spacing:.08em}.hero-card .level-effect{font-size:12px;color:#dbccac}.hero-card .upgrade-hero{border-color:#536e50;color:#c9f1cb}.hero-card .upgrade-hero:disabled{color:#adc1a9}.hero-card .hero-actions{display:grid;gap:4px;margin-top:3px}.hero-card .hero-actions button{margin:0}
 .armory{margin-top:16px;border:1px solid #3f5a51;background:#152321;padding:12px}.armory summary{cursor:pointer;color:var(--mint);font-weight:750}.armory summary span{float:right;color:#b7cfc4;font-size:13px}.armory label{display:block;margin:13px 0 5px;color:#c1d3ca;font-size:13px}.armory select,.loadout-select{padding:7px;background:#172925;border:1px solid #4b7058;color:var(--white);font:inherit;max-width:100%}.armory-list{margin-top:8px;display:grid;gap:6px}.armory-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1c2e2a;padding:8px;font-size:14px}.armory-row small{display:block;color:#b6c9bf;margin-top:3px}.loadout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 auto 15px;max-width:480px;text-align:left}.loadout-grid label{font-size:13px;color:#c2d6cc}.loadout-select{display:block;width:100%;margin-top:4px}.loadout-back{display:block;margin:12px auto 0}.loadout-status{margin:5px auto 12px!important;color:#f6cc96!important}
 .hero-card.locked canvas{filter:grayscale(1) brightness(.83)}.hero-tiers{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0;margin:3px 0}.hero-tier{display:grid;grid-template-columns:16px minmax(0,1fr);gap:2px 4px;align-items:center;padding:5px;background:#22292a;border:1px solid #444f4f;color:#b0b7b7;font-size:11px;line-height:1.3}.hero-tier .tier-icon{font-size:13px;text-align:center;color:#c7cece}.hero-tier .tier-label{font-size:11px;font-weight:750}.hero-tier small{grid-column:1/-1;font-size:11px;overflow-wrap:anywhere}.hero-tier.reached{background:#26402e;border-color:#668e6a;color:#ddf1dd}.hero-tier.reached .tier-icon{color:#c5ffb2}
+.hero-filter{font-size:13px;color:#b7cdc0}.hero-filter select{margin-left:5px;color:var(--white);background:#172925;border:1px solid #4b7058;padding:5px}.hero-card .hero-perk{font-size:12px;line-height:1.5;color:#c1efba;border-left:2px solid #668c6a;padding-left:6px}
 </style>
 </head>
 <body>
@@ -26,7 +27,7 @@
 <main class="home" id="homeScreen">
 <div class="home-banner"><div><h1>夜班维修员</h1><p>挑选英雄和武器，按顺序解锁主题地图。</p></div><button type="button" class="primary" id="start">选择地图</button></div>
 <details id="armory" class="armory"><summary>永久武器库与商店 <span id="armoryCount"></span></summary><label for="shopTheme">选择武器来源</label><select id="shopTheme"></select><div id="armoryList" class="armory-list"></div><p id="armoryFeedback" aria-live="polite"></p></details>
-<div class="home-bar"><h2>英雄档案</h2><div class="wallet"><b id="goldCount"></b><b class="silver-count" id="silverCount"></b><button class="quiet" id="exchange" type="button">50 银币换 1 金币</button></div></div>
+<div class="home-bar"><h2>英雄档案</h2><label class="hero-filter">按主题查找 <select id="heroThemeFilter" aria-label="按主题筛选英雄"></select></label><div class="wallet"><b id="goldCount"></b><b class="silver-count" id="silverCount"></b><button class="quiet" id="exchange" type="button">50 银币换 1 金币</button></div></div>
 <div class="hero-grid" id="heroGrid"></div>
 <p class="hero-rule" id="profileHint" aria-live="polite"></p>
 </main>
@@ -146,6 +147,7 @@ const TERRAIN_TYPES={
  push:{caption:'推移',color:'#acd0ff',base:'#415c76'}
 };
 const terrainLayouts={
+ DEPOT:[['slow','漏油区',222,133,70,43],['slow','废机油',357,243,65,48]],
  JUNGLE:[['slow','沼泽',219,129,74,50],['slow','沼泽',387,237,54,77]],
  ARCTIC:[['ice','薄冰',222,113,80,52],['ice','薄冰',278,237,100,51]],
  CITY:[['pulse','漏电电缆',261,139,86,33],['slow','碎玻璃和瓦砾',133,251,81,44]],
@@ -167,14 +169,13 @@ const terrainLayouts={
  HANGAR:[['pulse','检修喷焰',208,121,76,55],['push','排气风道',414,235,69,40,49,43]],
  CRYSTAL:[['slow','晶粉堆积',190,155,73,52],['pulse','储能放电',390,200,68,48]]
 };
-for(const m of [...variants,...biomes]){
- m.terrain=terrainLayouts[m.tag].map(([kind,name,x,y,w,h,vx=0,vy=0],i)=>({kind,name,x,y,w,h,vx,vy,offset:i*1.55}));
-}
+const makeTerrain=tag=>terrainLayouts[tag].map(([kind,name,x,y,w,h,vx=0,vy=0],i)=>({kind,name,x,y,w,h,vx,vy,offset:i*1.55}));
+for(const m of [...variants,...biomes])m.terrain=makeTerrain(m.tag);
 const THEME_ROOMS = {
  DEPOT:[
   {name:'外侧检修坪'},
-  {name:'零件与备件库',walls:[[152,82,76,47],[149,248,84,56],[313,137,49,125],[485,100,62,92]]},
-  {name:'自动检修大厅',walls:[[143,132,64,101],[260,82,91,46],[289,256,103,42],[465,150,64,79]]}
+  {name:'零件与备件库',walls:[[152,82,76,47],[149,248,84,56],[313,137,49,125],[485,100,62,92]],terrainSpots:[[205,146],[391,247]]},
+  {name:'自动检修大厅',walls:[[143,132,64,101],[260,82,91,46],[289,256,103,42],[465,150,64,79]],terrainSpots:[[241,151],[392,237]]}
  ],
  COOLANT:[
   {name:'低温管线入口'},
@@ -677,6 +678,239 @@ function drawExtraHeroPortrait(hero,{fill,shape,outline}){
  return true;
 }
 HEROES.push(...EXTRA_HEROES);
+const TERRAIN_HEROES = [
+ {
+  id:'coldvalve',theme:'COOLANT',name:'冷阀',role:'冷却回路巡检机',intro:'带着备用冷媒罐巡查储液管，用寒晶阻挡不断逼近的敌人。',
+  statsText:'9 格生命 · 移动速度 152 · 1.18 秒冲刺冷却',
+  cost:18,hp:9,speed:152,dashCd:1.18,damage:.96,fireMult:1.05,armor:false,weaponIndex:6,
+  colors:{body:'#559d9e',face:'#a9ece2',trim:'#376875',glow:'#b9ffed',accent:'#f4d495',bg:'#173640'}
+ },
+ {
+  id:'rivet',theme:'ASSEMBLY',name:'铆星',role:'装配线校准机',intro:'用装配线的校准镜对准每一发脉冲，在掩体之间稳定输出。',
+  statsText:'8 格生命 · 武器伤害 +5% · 射击间隔 −5%',
+  cost:12,hp:8,speed:161,dashCd:1.22,damage:1.05,fireMult:.95,armor:false,weaponIndex:0,
+  colors:{body:'#8874aa',face:'#e3caef',trim:'#52456d',glow:'#e8affc',accent:'#9ce7eb',bg:'#2e2741'}
+ },
+ {
+  id:'bale',theme:'COMPACTOR',name:'铁饼',role:'废料包搬运机',intro:'用运输废料包的厚钢板抵挡偷袭，再用飞轮清开面前的通道。',
+  statsText:'10 格生命 · 移动速度 141 · 每间房抵消首次伤害',
+  cost:34,hp:10,speed:141,dashCd:1.34,damage:.97,fireMult:1.07,armor:true,weaponIndex:8,
+  colors:{body:'#ad8057',face:'#e2c28a',trim:'#604837',glow:'#ffea93',accent:'#de9a6a',bg:'#3c2e27'}
+ },
+ {
+  id:'relay',theme:'SWITCHGEAR',name:'跳闸',role:'高压继电机',intro:'轻薄绝缘外壳包住一组快充继电器，专攻扎堆的敌人。',
+  statsText:'6 格生命 · 武器伤害 +10% · 射击间隔 −12%',
+  cost:44,hp:6,speed:160,dashCd:1.20,damage:1.10,fireMult:.88,armor:false,weaponIndex:7,
+  colors:{body:'#6586bb',face:'#b5ddff',trim:'#40528f',glow:'#edfe97',accent:'#64dbff',bg:'#222949'}
+ },
+ {
+  id:'skate',theme:'CONVEYOR',name:'滑轮',role:'输送线分拣机',intro:'凭借侧置滚轮在狭长的分拣线上来回穿梭，飞轮弹也能利用墙面折返。',
+  statsText:'8 格生命 · 移动速度 178 · 1.14 秒冲刺冷却 · 武器伤害 −11%',
+  cost:24,hp:8,speed:178,dashCd:1.14,damage:.89,fireMult:1.02,armor:false,weaponIndex:8,
+  colors:{body:'#b79e59',face:'#f0e7a5',trim:'#6a673b',glow:'#fff7b2',accent:'#a8c9a6',bg:'#363627'}
+ },
+ {
+  id:'scrubber',theme:'FILTER',name:'滤芯',role:'过滤站清洗机',intro:'原本负责冲洗堵塞的滤罐，近战散射适合处理突然冲进视野的敌人。',
+  statsText:'9 格生命 · 移动速度 149 · 射击间隔 −9%',
+  cost:29,hp:9,speed:149,dashCd:1.20,damage:1,fireMult:.91,armor:false,weaponIndex:1,
+  colors:{body:'#859c56',face:'#d7ed9d',trim:'#456043',glow:'#e8fc88',accent:'#f3bb73',bg:'#2a3c29'}
+ },
+ {
+  id:'bracken',theme:'JUNGLE',name:'苔针',role:'湿地巡查机',intro:'把沼泽里的旧浮标改成外壳，凭高速点射守住栈道和温室入口。',
+  statsText:'7 格生命 · 移动速度 168 · 1.10 秒冲刺冷却',
+  cost:22,hp:7,speed:168,dashCd:1.10,damage:.95,fireMult:.94,armor:false,weaponIndex:4,
+  colors:{body:'#5f8b52',face:'#b8d787',trim:'#3c5540',glow:'#d4ff9e',accent:'#dc916a',bg:'#253927'}
+ },
+ {
+  id:'mirage',theme:'DUNES',name:'沙镜',role:'荒漠勘探机',intro:'借反光部件在风蚀岩之间辨认方向，擅长绕开盖住补给点的流沙。',
+  statsText:'7 格生命 · 移动速度 181 · 武器伤害 +6% · 射击间隔 +12%',
+  cost:36,hp:7,speed:181,dashCd:1.06,damage:1.06,fireMult:1.12,armor:false,weaponIndex:2,
+  colors:{body:'#b98e58',face:'#f6d69d',trim:'#755544',glow:'#ffe9a2',accent:'#e7a664',bg:'#3c2d27'}
+ },
+ {
+  id:'obelisk',theme:'PYRAMID',name:'碑尺',role:'陵室测绘机',intro:'用石门的配重零件改装底盘，稳住枪身后可沿密道打出重型穿透弹。',
+  statsText:'10 格生命 · 武器伤害 +14% · 射击间隔 +11% · 移动速度 145',
+  cost:52,hp:10,speed:145,dashCd:1.40,damage:1.14,fireMult:1.11,armor:false,weaponIndex:3,
+  colors:{body:'#aeaa83',face:'#e9ddb2',trim:'#68614c',glow:'#fff2b1',accent:'#81c8b8',bg:'#37372f'}
+ },
+ {
+  id:'jadebird',theme:'MAYA',name:'翠雀',role:'遗迹记录机',intro:'肩上的记录仪用来扫描石碑与台阶，也会为高伤害连锁弹校正方向。',
+  statsText:'8 格生命 · 武器伤害 +11% · 射击间隔 +9%',
+  cost:39,hp:8,speed:159,dashCd:1.20,damage:1.11,fireMult:1.09,armor:false,weaponIndex:7,
+  colors:{body:'#538e79',face:'#a8dfba',trim:'#3d695f',glow:'#abffbe',accent:'#f2cf75',bg:'#243c34'}
+ },
+ {
+  id:'ballast',theme:'ABYSS',name:'压舱石',role:'深海压载机',intro:'用耐压壳保护榴弹器，在深水舱的门边给队伍留下足够转身的空间。',
+  statsText:'10 格生命 · 移动速度 143 · 武器伤害 +4% · 1.14 秒冲刺冷却',
+  cost:48,hp:10,speed:143,dashCd:1.14,damage:1.04,fireMult:1.06,armor:false,weaponIndex:5,
+  colors:{body:'#477f99',face:'#a9c6ee',trim:'#384d7a',glow:'#87f5ee',accent:'#dfaccf',bg:'#1d2b43'}
+ },
+ {
+  id:'kite',theme:'SKY',name:'云梯',role:'风暴探针架设机',intro:'把高空气象站的轻量拉索改成冲刺装置，能迅速贴近敌人用散射炮突袭。',
+  statsText:'6 格生命 · 移动速度 182 · 0.93 秒冲刺冷却 · 射击间隔 −8%',
+  cost:63,hp:6,speed:182,dashCd:.93,damage:1.05,fireMult:.92,armor:false,weaponIndex:1,
+  colors:{body:'#829db8',face:'#e3f1fa',trim:'#516984',glow:'#b5e9ff',accent:'#fabda5',bg:'#2a374a'}
+ }
+];
+HEROES.push(...TERRAIN_HEROES);
+function drawTerrainHeroPortrait(hero,{fill,shape,outline}){
+ const c=hero.colors;
+ switch(hero.theme){
+ case 'COOLANT':
+  for(const x of [27,61]){
+   shape(outline,[[x,19],[x+3,14],[x+10,14],[x+13,19],[x+13,41],[x+9,46],[x+3,46],[x,41]]);
+   fill(c.trim,x+2,19,9,21);fill(c.body,x+3,17,7,24);
+   fill(c.glow,x+5,21,3,13);fill(c.face,x+4,17,5,2);fill(c.accent,x+3,37,7,3);
+  }
+  shape(outline,[[38,25],[42,18],[55,18],[59,23],[61,37],[55,45],[41,45],[35,37]]);
+  shape(c.body,[[40,26],[43,20],[54,20],[57,24],[59,36],[54,43],[42,43],[37,36]]);
+  fill(c.face,42,23,13,10);fill(c.trim,43,26,12,5);fill(c.glow,45,27,8,2);
+  fill(c.accent,46,36,5,5);fill(c.face,23,16,4,1);fill(c.glow,76,22,4,1);
+  break;
+ case 'ASSEMBLY':
+  shape(outline,[[24,16],[32,14],[36,22],[35,30],[43,37],[39,43],[27,35],[30,24]]);
+  shape(c.body,[[26,17],[31,16],[34,23],[33,30],[40,37],[38,40],[29,34],[32,24]]);
+  fill(c.accent,27,17,5,3);fill(c.face,29,31,4,3);
+  fill(outline,39,22,23,21);fill(c.trim,41,24,19,17);fill(c.face,44,23,14,11);
+  fill(c.trim,45,26,13,5);fill(c.glow,48,27,7,3);fill(c.body,46,35,11,5);
+  shape(outline,[[57,34],[64,32],[64,23],[61,18],[65,13],[69,18],[73,13],[77,18],[74,24],[72,35],[62,43]]);
+  shape(c.body,[[60,35],[66,33],[66,22],[64,18],[65,16],[69,21],[73,16],[75,18],[72,24],[70,34],[62,41]]);
+  fill(c.glow,68,27,3,4);fill(c.accent,77,26,4,1);fill(c.accent,76,23,2,1);
+  fill(outline,40,41,22,7);fill(c.body,43,42,6,4);fill(c.body,54,42,6,4);
+  break;
+ case 'COMPACTOR':
+  shape(outline,[[23,24],[29,17],[67,17],[74,24],[74,41],[66,47],[31,47],[23,41]]);
+  fill(c.trim,25,25,47,16);fill(c.body,30,20,37,22);
+  fill(outline,34,19,29,13);fill(c.face,36,21,25,9);
+  fill(c.trim,40,23,17,5);fill(c.glow,43,25,11,2);
+  fill(c.accent,26,27,7,6);fill(c.accent,64,27,7,6);
+  fill(outline,27,35,43,9);fill(c.face,29,36,39,5);
+  for(let x=32;x<67;x+=7)shape(c.accent,[[x,36],[x+3,36],[x+6,41],[x+3,41]]);
+  fill(c.trim,33,44,9,3);fill(c.trim,55,44,9,3);
+  break;
+ case 'SWITCHGEAR':
+  shape(outline,[[31,43],[34,27],[39,19],[41,12],[55,12],[57,19],[63,27],[66,43],[61,47],[37,47]]);
+  shape(c.body,[[34,42],[36,28],[41,20],[43,14],[53,14],[55,20],[61,28],[63,42],[59,45],[38,45]]);
+  for(const x of [31,61]){
+   fill(outline,x,11,5,22);fill(c.face,x+1,12,3,19);
+   for(let y=14;y<=26;y+=6)fill(c.glow,x-1,y,7,2);
+  }
+  fill(c.face,42,20,13,13);fill(c.trim,43,24,11,6);fill(c.glow,45,25,7,2);
+  shape(c.accent,[[46,33],[53,33],[49,37],[53,37],[45,43],[47,38],[44,38]]);
+  fill(c.glow,48,7,1,3);fill(c.accent,24,15,3,1);fill(c.glow,70,17,3,2);
+  break;
+ case 'CONVEYOR':
+  fill(outline,23,33,51,14);fill(c.trim,25,34,47,12);
+  for(const x of [29,37,45,53,61]){
+   shape(c.body,[[x,37],[x+4,37],[x+6,40],[x+4,43],[x,43],[x-1,40]]);
+   fill(c.face,x+1,39,3,2);
+  }
+  shape(outline,[[31,24],[42,18],[63,19],[68,25],[64,35],[30,35]]);
+  shape(c.body,[[33,25],[43,20],[62,21],[65,26],[62,33],[32,33]]);
+  fill(c.face,43,19,16,10);fill(c.trim,47,21,11,6);fill(c.glow,49,24,7,2);
+  for(const x of [34,40])shape(c.accent,[[x,28],[x+3,28],[x+5,31],[x+3,33],[x,33],[x+2,31]]);
+  fill(c.accent,25,35,3,3);fill(c.accent,69,35,3,3);
+  break;
+ case 'FILTER':
+  shape(outline,[[34,15],[61,15],[66,20],[69,38],[63,46],[34,46],[27,38],[29,21]]);
+  shape(c.body,[[36,17],[59,17],[63,21],[66,37],[62,43],[35,43],[30,37],[32,22]]);
+  fill(c.face,37,19,23,11);fill(c.trim,39,22,19,6);fill(c.glow,42,24,5,2);fill(c.glow,50,24,5,2);
+  shape(c.trim,[[40,31],[45,28],[53,28],[57,31],[55,39],[43,39]]);
+  fill(c.accent,46,32,5,4);fill(c.face,46,37,6,2);
+  for(const x of [29,56]){
+   fill(outline,x,30,13,12);fill(c.body,x+1,31,11,9);fill(c.face,x+2,32,9,2);
+   for(let i=0;i<3;i++)fill(c.trim,x+2+i*3,35,2,4);
+  }
+  fill(c.glow,22,29,2,2);fill(c.accent,73,21,2,2);fill(c.glow,76,17,2,1);
+  break;
+ case 'JUNGLE':
+  shape(outline,[[35,17],[42,11],[56,12],[60,20],[68,28],[66,38],[60,45],[34,45],[28,38],[30,26]]);
+  shape(c.body,[[36,19],[43,14],[55,15],[60,23],[65,29],[64,37],[58,43],[36,43],[31,37],[33,27]]);
+  shape(c.trim,[[28,31],[27,22],[31,16],[41,19],[39,27],[33,33]]);
+  shape(c.accent,[[29,23],[32,18],[39,20],[36,26],[30,29]]);
+  shape(c.accent,[[59,27],[65,18],[72,19],[73,25],[68,32]]);
+  shape(c.face,[[37,23],[44,17],[54,19],[59,26],[57,33],[40,33]]);
+  fill(c.trim,42,24,14,6);fill(c.glow,45,25,4,3);fill(c.glow,51,25,3,3);
+  fill(c.trim,41,35,16,6);fill(c.accent,44,37,3,2);fill(c.glow,51,37,3,2);
+  fill(c.glow,24,32,2,2);fill(c.accent,73,33,3,2);
+  break;
+ case 'DUNES':
+  shape(outline,[[27,30],[33,22],[39,14],[56,12],[64,18],[67,27],[74,31],[73,38],[65,41],[57,46],[38,47],[31,40]]);
+  shape(c.body,[[30,31],[36,24],[42,16],[55,14],[62,19],[65,28],[71,32],[70,37],[63,39],[56,44],[39,45],[34,38]]);
+  shape(c.face,[[36,24],[43,17],[55,15],[61,21],[60,28],[40,30]]);
+  fill(c.trim,40,22,20,7);fill(c.glow,43,24,15,3);fill(c.face,53,23,2,3);
+  shape(c.accent,[[35,31],[46,31],[61,28],[70,32],[65,35],[53,35],[43,40],[34,38]]);
+  shape(c.trim,[[48,37],[55,36],[62,41],[67,41],[60,44],[50,43]]);
+  fill(c.face,27,19,4,1);fill(c.accent,21,24,7,1);fill(c.accent,76,37,6,1);
+  break;
+ case 'PYRAMID':
+  shape(outline,[[24,35],[39,13],[49,8],[62,18],[72,36],[65,46],[32,46]]);
+  shape(c.body,[[27,35],[40,15],[49,11],[60,20],[69,36],[64,44],[34,44]]);
+  shape(c.face,[[35,30],[45,15],[49,13],[58,21],[63,30]]);
+  shape(c.trim,[[38,29],[41,24],[56,24],[60,29],[57,36],[41,36]]);
+  fill(c.glow,42,28,6,3);fill(c.glow,51,28,6,3);fill(c.accent,47,15,4,5);
+  for(const x of [29,36,58,65])fill(c.accent,x,38,4,2);
+  fill(c.face,40,40,19,2);fill(c.trim,43,36,3,8);fill(c.trim,53,36,3,8);
+  break;
+ case 'MAYA':
+  shape(outline,[[24,31],[30,31],[30,24],[36,24],[36,17],[43,17],[43,12],[55,12],[55,17],[62,17],[62,24],[68,24],[68,31],[74,31],[74,44],[26,46]]);
+  fill(c.body,28,32,43,11);fill(c.face,33,26,34,11);fill(c.body,38,19,22,10);fill(c.face,45,14,8,9);
+  fill(c.trim,38,26,22,7);fill(c.glow,41,28,5,3);fill(c.glow,52,28,5,3);
+  fill(c.accent,47,17,4,4);fill(c.trim,46,33,7,6);fill(c.face,47,34,5,3);
+  for(const x of [30,35,61,66]){fill(c.accent,x,38,3,2);fill(c.trim,x,41,3,3);}
+  fill(c.glow,23,22,2,2);fill(c.accent,72,23,1,2);
+  break;
+ case 'ABYSS':
+  shape(outline,[[31,22],[37,15],[56,13],[66,19],[71,30],[68,40],[60,47],[37,47],[28,39],[27,30]]);
+  shape(c.body,[[33,23],[38,17],[55,15],[64,21],[68,30],[65,39],[59,44],[38,44],[31,38],[30,30]]);
+  shape(c.face,[[35,26],[41,20],[56,19],[63,25],[64,33],[57,40],[42,40],[35,34]]);
+  shape(c.trim,[[39,27],[43,23],[55,22],[60,26],[61,32],[55,37],[43,37],[39,33]]);
+  fill(c.glow,44,28,12,4);fill(c.accent,33,31,3,4);fill(c.accent,61,31,4,4);
+  fill(c.face,47,14,4,3);fill(c.glow,48,12,2,2);fill(c.trim,37,42,6,3);fill(c.trim,55,42,6,3);
+  fill(c.glow,74,31,3,2);fill(c.face,78,24,2,2);fill(c.glow,22,27,3,2);
+  break;
+ case 'SKY':
+  shape(outline,[[18,36],[32,22],[43,21],[47,11],[53,11],[57,21],[69,22],[82,36],[63,39],[56,45],[45,45],[37,39]]);
+  shape(c.body,[[22,35],[34,24],[44,23],[48,13],[52,13],[55,23],[67,24],[77,35],[62,37],[55,43],[46,43],[39,37]]);
+  shape(c.face,[[29,33],[36,26],[44,26],[42,33],[37,35]]);
+  shape(c.face,[[58,26],[66,26],[73,33],[65,35],[59,33]]);
+  shape(c.trim,[[43,31],[47,20],[53,20],[57,31],[54,39],[47,39]]);
+  fill(c.glow,46,26,8,3);fill(c.accent,49,15,2,4);
+  fill(c.glow,30,34,7,2);fill(c.glow,64,34,7,2);
+  fill(c.accent,18,27,5,1);fill(c.face,74,22,6,1);fill(c.glow,81,29,4,1);
+  break;
+ default:return false;
+ }
+ return true;
+}
+const HERO_HABITATS={
+ repair:'DEPOT',scout:'CITY',bulwark:'HANGAR',rail:'ORBIT',cryo:'ARCTIC',
+ echo:'METRO',mortar:'MAGMA',saw:'FOUNDRY',arc:'CRYSTAL'
+};
+const ADAPTATIONS={
+ DEPOT:{slow:.85,desc:'漏油区和废机油中保留 85% 移速。'},
+ CITY:{slow:.88,desc:'穿过碎玻璃和瓦砾时保留 88% 移速。'},
+ HANGAR:{push:.4,charge:1,desc:'排气风道推力降低 60%，每个子关抵挡首次喷焰伤害。'},
+ ORBIT:{push:.32,pulseDelay:.45,desc:'失压气流推力降低 68%，离子喷口激活后有更长时间离开。'},
+ ARCTIC:{ice:3.4,desc:'薄冰上的转向和刹车更快。'},
+ METRO:{charge:1,pulseDelay:.48,desc:'每个子关抵挡首次轨道电击，后续也有更多时间离开。'},
+ MAGMA:{heat:1,heatDelay:.38,desc:'岩浆每次伤害从 2 格降到 1 格，踩进去后有更多时间脱身。'},
+ FOUNDRY:{heat:1,heatDelay:.32,desc:'熔渣每次伤害从 2 格降到 1 格。'},
+ CRYSTAL:{slow:.78,charge:1,desc:'晶粉堆中保留 78% 移速，每个子关抵挡首次储能放电。'},
+ COOLANT:{ice:3,desc:'结霜冷却液上的转向和刹车更快。'},
+ ASSEMBLY:{pulseDelay:.62,desc:'焊接扫区激活后，可以多停留片刻再受伤。'},
+ COMPACTOR:{slow:.82,pulseDelay:.42,desc:'废料碎屑中保留 82% 移速，并能更快脱离压板危险区。'},
+ SWITCHGEAR:{charge:1,pulseDelay:.4,desc:'每个子关抵挡首次母线电击，之后电击前也有更长缓冲。'},
+ CONVEYOR:{push:.25,desc:'输送带推力降低 75%。'},
+ FILTER:{heat:1,heatDelay:.3,slow:.72,desc:'酸蚀伤害降为 1 格，过滤泥浆中保留 72% 移速。'},
+ JUNGLE:{slow:.9,desc:'在沼泽中保留 90% 移速。'},
+ DUNES:{slow:.87,desc:'在流沙中保留 87% 移速。'},
+ PYRAMID:{charge:1,pulseDelay:.5,desc:'每个子关抵挡首次踏板伤害，之后也有更多时间逃离激活的陷阱。'},
+ MAYA:{slow:.8,pulseDelay:.55,desc:'水洼中保留 80% 移速，机关激活后有更多时间离开。'},
+ ABYSS:{push:.3,slow:.76,desc:'高压水流推力降低 70%，沉泥中保留 76% 移速。'},
+ SKY:{push:.2,desc:'横风推力降低 80%。'}
+};
+for(const hero of HEROES)hero.theme=hero.theme??HERO_HABITATS[hero.id];
 function drawHeroPortrait(canvas,hero){
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
@@ -698,7 +932,7 @@ function drawHeroPortrait(canvas,hero){
  for(let x=5;x<96;x+=8){fill(c.glow,x,52,2,1);fill('#141d29a0',x,56,4,1);}
  fill('#0c171daa',28,47,42,5);
  fill(c.trim,36,44,24,2);
- if(drawExtraHeroPortrait(hero,{fill,shape,outline}))return;
+ if(drawTerrainHeroPortrait(hero,{fill,shape,outline})||drawExtraHeroPortrait(hero,{fill,shape,outline}))return;
  if(hero.id==='scout'){
   shape(outline,[[31,20],[65,14],[73,28],[67,37],[57,40],[51,46],[41,46],[38,40],[28,38]]);
   shape(c.body,[[33,21],[63,16],[70,28],[65,34],[51,37],[32,35]]);
@@ -768,7 +1002,7 @@ const THEME_WEAPONS = [
  {id:'sky-thunder',theme:'SKY',name:'云顶引雷器',desc:'高速连锁电弧 · 兼顾射程与连续命中',color:'#ddf4ff',rate:.36,damage:32,speed:670,kind:'arc',cost:28}
 ];
 WEAPONS.push(...THEME_WEAPONS);
-const THEMES=[{...dock,name:'检修仓',detail:'设施里的检修工位与备用机器人'},...variants,...biomes];
+const THEMES=[{...dock,name:'检修仓',detail:'设施里的检修工位与备用机器人',terrain:makeTerrain('DEPOT')},...variants,...biomes];
 for(const theme of THEMES){
  theme.roster=THEME_FAUNA[theme.tag].map(({id,...spec})=>{
   ENEMY_TYPES[id]=spec;
@@ -870,10 +1104,14 @@ function renderArmory(){
  };
 }
 $('shopTheme').onchange=renderArmory;
+$('heroThemeFilter').innerHTML='<option value="">全部主题</option>'+THEMES.map(t=>`<option value="${t.tag}">${t.name}</option>`).join('');
+$('heroThemeFilter').onchange=()=>renderHome();
 function renderHome(message){
  updateBalance();renderArmory();
  $('profileHint').textContent=message||`累计击败 ${profile.kills} 只敌人 · 距下一枚金币 ${KILLS_PER_COIN-profile.kills%KILLS_PER_COIN} 只。子弹命中会掉银币，靠近拾取。`;
- $('heroGrid').innerHTML=HEROES.map(hero=>{
+ const filter=$('heroThemeFilter').value;
+ const listed=filter?HEROES.filter(hero=>hero.theme===filter):HEROES;
+ $('heroGrid').innerHTML=listed.map(hero=>{
   const owned=profile.unlocked.includes(hero.id), selected=profile.selected===hero.id;
   const level=heroLevel(profile,hero.id), next=HERO_LEVELS[level], current=HERO_LEVELS[level-1];
   const bonuses=[current.hp?`生命 +${current.hp}`:'',current.damage?`伤害 +${Math.round(current.damage*100)}%`:'',current.dash<1?'冲刺冷却 −12%':''].filter(Boolean).join(' · ');
@@ -883,9 +1121,9 @@ function renderHome(message){
    return `<li class="hero-tier ${reached?'reached':'pending'}" aria-label="${target} 级，${tier.effect}，${reached?'已达成':'未达成'}"><span class="tier-icon" aria-hidden="true">${tier.icon}</span><span class="tier-label">${target} 级</span><small>${tier.effect}</small></li>`;
   }).join('');
   const label=selected?'已装备':owned?'装备英雄':`解锁并装备 · ${hero.cost} 金币`;
-  return `<article class="hero-card ${selected?'chosen':''} ${owned?'':'locked'}"><canvas id="portrait-${hero.id}" width="96" height="60" aria-hidden="true"></canvas><span class="role">${hero.role}</span><h3>${hero.name}</h3><span class="hero-level">${owned?`等级 ${level} / ${HERO_LEVELS.length}`:'尚未解锁'}</span><p>${hero.intro}</p><p class="hero-stats">${hero.statsText}<br>初始武器 · ${WEAPONS[hero.weaponIndex].name}</p>${owned?`<p class="level-effect">${bonuses?`已获得：${bonuses}<br>`:''}${next?`下一级：${next.effect}`:'已解锁全部升级'}</p>`:''}<ol class="hero-tiers" aria-label="英雄升级预览">${tiers}</ol><div class="hero-actions"><button type="button" class="quiet" id="equip-${hero.id}" aria-label="${hero.name} · ${label}" ${selected||(!owned&&profile.gold<hero.cost)?'disabled':''}>${label}</button>${action}</div></article>`;
+  return `<article class="hero-card ${selected?'chosen':''} ${owned?'':'locked'}"><canvas id="portrait-${hero.id}" width="96" height="60" aria-hidden="true"></canvas><span class="role">${hero.role}</span><h3>${hero.name}</h3><span class="hero-level">${owned?`等级 ${level} / ${HERO_LEVELS.length}`:'尚未解锁'}</span><p>${hero.intro}</p><p class="hero-perk"><strong>${THEMES[themePosition(hero.theme)].name} · 地形优势</strong><br>${ADAPTATIONS[hero.theme].desc}</p><p class="hero-stats">${hero.statsText}<br>初始武器 · ${WEAPONS[hero.weaponIndex].name}</p>${owned?`<p class="level-effect">${bonuses?`已获得：${bonuses}<br>`:''}${next?`下一级：${next.effect}`:'已解锁全部升级'}</p>`:''}<ol class="hero-tiers" aria-label="英雄升级预览">${tiers}</ol><div class="hero-actions"><button type="button" class="quiet" id="equip-${hero.id}" aria-label="${hero.name} · ${label}" ${selected||(!owned&&profile.gold<hero.cost)?'disabled':''}>${label}</button>${action}</div></article>`;
  }).join('');
- for(const hero of HEROES){
+ for(const hero of listed){
   drawHeroPortrait($('portrait-'+hero.id),hero);
   $('equip-'+hero.id).onclick=()=>{
    const equipped=editProfile(data=>{
@@ -974,7 +1212,7 @@ function updateHUD(){
  if(!theme.hidden)theme.textContent=map.detail+' · '+map.roster.map(type=>ENEMY_TYPES[type].name).join(' / ')+' · 特色武器：'+signatureFor(map.tag).name;
  const terrain=$('terrainInfo');
  terrain.hidden=theme.hidden||!map.terrain?.length;
- if(!terrain.hidden)terrain.textContent=[...new Set(map.terrain.map(zone=>zone.name+' · '+TERRAIN_TYPES[zone.kind].caption))].join(' / ');
+ if(!terrain.hidden)terrain.textContent=[...new Set(map.terrain.map(zone=>zone.name+' · '+TERRAIN_TYPES[zone.kind].caption))].join(' / ')+(activeAdaptation(player)?' ｜ 地形优势已生效':'');
  const remaining=enemies.filter(e=>e.hp>0).length;
  const gift=drops.some(d=>d.kind==='gift');
  const next=phase==='combat'?(room===ROOM_COUNT?'躲开机械臂的预警区域，摧毁中央守卫。':`第 ${wave.number}/${wave.count} 波 · 本房剩余 ${remaining+wave.left} 台`):phase==='reward'?'从三项模块中选择一项。':drops.length?'靠近'+(gift?'礼物或补给':'补给')+'按 E 互动，或前往右侧舱门。':'靠近右侧舱门，按 E 进入下一间。';
@@ -996,7 +1234,8 @@ function showThemePicker(){
  select.value=THEMES[Math.min(profile.cleared,THEMES.length-1)].tag;
  const preview=()=>{
   const theme=THEMES[themePosition(select.value)];
-  $('themePreview').textContent=theme?`${theme.rooms.map(entry=>entry.name).join(' · ')} / 特色武器：${signatureFor(theme.tag).name}`:'';
+  const specialist=theme&&HEROES.find(hero=>hero.theme===theme.tag);
+  $('themePreview').textContent=theme?`${theme.rooms.map(entry=>entry.name).join(' · ')} / 特色武器：${signatureFor(theme.tag).name} / 适配英雄：${specialist.name}。${ADAPTATIONS[theme.tag].desc}`:'';
  };
  select.onchange=preview;
  $('beginShift').onclick=()=>begin(select.value);
@@ -1060,7 +1299,7 @@ function clearActiveTheme(){
 function enterRoom(index){
  room=index;map=index<0?dock:index===ROOM_COUNT?core:rooms[index];
  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
- mode='play';phase=index<0?'ready':'combat';player.x=76;player.y=200;player.dash=0;player.dashLeft=0;player.inv=.45;player.zone=null;player.zoneTime=0;player.terrainHit=0;player.slideX=0;player.slideY=0;player.shield=player.shield||player.armor;player.shot=.12;
+ mode='play';phase=index<0?'ready':'combat';player.x=76;player.y=200;player.dash=0;player.dashLeft=0;player.inv=.45;player.zone=null;player.zoneTime=0;player.exposure=0;player.terrainHit=0;player.terrainCharge=activeAdaptation(player)?.charge??0;player.slideX=0;player.slideY=0;player.shield=player.shield||player.armor;player.shot=.12;
  enemies=[];bullets=[];particles=[];effects=[];drops=[];silverDrops=[];options=[];giftDropped=false;mouse.held=false;shake=0;
  if(index===ROOM_COUNT) enemies=[{type:'boss',x:458,y:197,r:34,hp:780,maxHp:780,cd:1.3,attack:0,flash:0,slow:0,t:0}];
  else if(index>=0){
@@ -1532,28 +1771,38 @@ function pulseState(zone){
  const cycle=(runTime+zone.offset)%4.3;
  return cycle>=3.35?'live':cycle>=2.55?'warning':'idle';
 }
+function activeAdaptation(player){
+ return map.chapterName&&map.tag===player.hero.theme?ADAPTATIONS[map.tag]:undefined;
+}
 function applyTerrain(dt){
- const p=player, zone=zoneAt(p);
+ const p=player, zone=zoneAt(p), perk=activeAdaptation(p);
  if(p.zone!==zone){
-  p.zone=zone;p.zoneTime=0;p.terrainHit=0;
+  p.zone=zone;p.zoneTime=0;p.exposure=0;p.terrainHit=0;
   if(zone)notice(zone.name+' · '+TERRAIN_TYPES[zone.kind].caption);
  }
  if(!zone)return;
  p.zoneTime+=dt;p.terrainHit-=dt;
- if(p.dashLeft<=0&&zone.kind==='push')move(p,zone.vx*dt,zone.vy*dt);
+ if(p.dashLeft<=0&&zone.kind==='push')move(p,zone.vx*dt*(perk?.push??1),zone.vy*dt*(perk?.push??1));
  const danger=zone.kind==='heat'||(zone.kind==='pulse'&&pulseState(zone)==='live');
- if(danger&&p.zoneTime>.18&&p.terrainHit<=0&&p.inv<=0){
+ p.exposure=danger?p.exposure+dt:0;
+ const elapsed=zone.kind==='pulse'&&perk?.pulseDelay?p.exposure:p.zoneTime;
+ const delay=zone.kind==='heat'?perk?.heatDelay:perk?.pulseDelay;
+ if(danger&&elapsed>(delay??.18)&&p.terrainHit<=0&&p.inv<=0){
+  if(zone.kind==='pulse'&&p.terrainCharge>0){
+   p.terrainCharge--;p.terrainHit=1.05;notice('主题防护 · 已抵挡机关伤害');return;
+  }
   p.terrainHit=.68;
-  const amount=zone.kind==='heat'?2:1;
+  const amount=zone.kind==='heat'?(perk?.heat??2):1;
   burst(p.x,p.y,TERRAIN_TYPES[zone.kind].color,10,95);hurt(amount);
  }
 }
+
 function walk(p,dt){
  const x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')), y=Number(keys.has('KeyS'))-Number(keys.has('KeyW'));
- const zone=zoneAt(p), rate=zone?.kind==='slow'?.5:1;
+ const zone=zoneAt(p), perk=activeAdaptation(p), rate=zone?.kind==='slow'?(perk?.slow??.5):1;
  const speed=x||y?p.speed*rate/Math.hypot(x,y):0;
  if(zone?.kind==='ice'){
-  const control=Math.min(1,dt*(speed?5.5:1.75));
+  const control=Math.min(1,dt*(speed?5.5:1.75)*(perk?.ice??1));
   p.slideX+=(x*speed-p.slideX)*control;
   p.slideY+=(y*speed-p.slideY)*control;
  }else{

@@ -44,9 +44,9 @@ Hazards change position between rooms and leave a safe route around them. Jungle
 
 ## Heroes and progression
 
-The home screen shows **nine playable robots**, each with a portrait, base stats, and a starting weapon. The maintenance robot is available immediately. Spend gold to unlock the other robots and level up each unlocked hero independently.
+The home screen shows **21 playable robots, one for each chapter theme**, each with a portrait, base stats, and a starting weapon. The maintenance robot is available immediately. Spend gold to unlock the other robots and level up each unlocked hero independently.
 
-All hero portraits and levels 2–5 stay visible, with locked heroes and unearned levels shown in grayscale.
+All hero portraits and levels 2–5 stay visible, with locked heroes and unearned levels shown in grayscale. Each hero has a terrain advantage in their own theme, even at level 1. For example, the jungle specialist loses less speed in swamps, the volcanic specialist takes one HP of lava damage instead of two, and the Arctic specialist turns and stops faster on ice. All unlocked heroes remain playable in other themes.
 
 | New level | Gold cost | Bonus gained |
 | --- | ---: | --- |
