@@ -6,7 +6,7 @@ An original pixel-art, top-down roguelite shooter. Take control of a repair robo
 
 ## Play
 
-[Play the hosted version](https://nightshift-foundry.prime-loach-9536.chatgpt.site) with a ChatGPT account that has access to the private site. To play offline, clone or download this repository and open `index.html` in a desktop browser. The game uses Canvas and Web Audio and runs without a build step or package installation.
+[Play online on GitHub Pages](https://aidenyangaoxiang.github.io/nightshift-foundry/). No account or installation is needed. To play offline, clone or download this repository and open `index.html` in a desktop browser. The game uses Canvas and Web Audio and runs without a build step or package installation.
 
 | Action | Control |
 | --- | --- |
