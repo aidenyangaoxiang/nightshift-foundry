@@ -2,7 +2,7 @@
 
 An original pixel-art, top-down roguelite shooter. Take control of a night-shift repair robot, fight through two themed chapters, and shut down the central reactor.
 
-![Nightshift Foundry gameplay showing the player robot, a combat room, and the mission HUD](docs/gameplay.jpg)
+![Nightshift Foundry cover art showing a repair robot facing a giant reactor arm](docs/cover.png)
 
 ## Play
 
