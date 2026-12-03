@@ -20,6 +20,7 @@
 .hero-card.locked canvas{filter:grayscale(1) brightness(.83)}.hero-tiers{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0;margin:3px 0}.hero-tier{display:grid;grid-template-columns:16px minmax(0,1fr);gap:2px 4px;align-items:center;padding:5px;background:#22292a;border:1px solid #444f4f;color:#b0b7b7;font-size:11px;line-height:1.3}.hero-tier .tier-icon{font-size:13px;text-align:center;color:#c7cece}.hero-tier .tier-label{font-size:11px;font-weight:750}.hero-tier small{grid-column:1/-1;font-size:11px;overflow-wrap:anywhere}.hero-tier.reached{background:#26402e;border-color:#668e6a;color:#ddf1dd}.hero-tier.reached .tier-icon{color:#c5ffb2}
 .hero-filter{font-size:13px;color:#b7cdc0}.hero-filter select{margin-left:5px;color:var(--white);background:#172925;border:1px solid #4b7058;padding:5px}.hero-card .hero-perk{font-size:12px;line-height:1.5;color:#c1efba;border-left:2px solid #668c6a;padding-left:6px}
 .monster-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0;margin:8px 0 12px;list-style:none}.monster-list li{display:grid;justify-items:center;align-content:start;gap:2px;padding:4px 3px;background:#172624;border:1px solid #31463f;text-align:center;color:#e0eee4;font-size:12px;overflow-wrap:anywhere}.monster-list canvas{width:48px;height:42px;image-rendering:pixelated}.bestiary{margin-top:16px;border:1px solid #3f5a51;background:#152321;padding:12px}.bestiary summary{font-weight:750;color:var(--mint);cursor:pointer}.bestiary-tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0;color:#b5cabe;font-size:14px}.bestiary-tools select{padding:6px;background:#172925;border:1px solid #4b7058;color:var(--white);font:inherit}.bestiary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px}.monster-entry{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;align-items:center;padding:8px;border:1px solid #39504a;background:#172624}.monster-entry canvas{width:52px;height:46px;image-rendering:pixelated;background:#111c20}.monster-entry h3{margin:0 0 3px;font-size:14px}.monster-entry p{margin:0;color:#abc1b6;font-size:12px;line-height:1.4}
+.weapon-stats{margin:10px 0 0;padding-top:7px;border-top:1px solid var(--edge);display:grid;gap:5px}.weapon-stats div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px;align-items:baseline;font-size:13px}.weapon-stats dt{color:#aabfb4}.weapon-stats dd{margin:0;text-align:right;color:#e0f7e3;font-weight:650;font-variant-numeric:tabular-nums}.weapon-stats small{display:block;color:#9fb8ad;font-size:11px;font-weight:400}
 </style>
 </head>
 <body>
@@ -48,7 +49,7 @@
 </main>
 <aside class="aside" aria-label="任务与装备">
 <section class="box"><h2>检修路线</h2><div class="route" id="route"></div></section>
-<section class="box"><h2>当前武器</h2><canvas class="weapon-icon" id="weaponArt" width="204" height="52" aria-hidden="true"></canvas><div class="weapon-name" id="weaponName"></div><p class="weapon-desc" id="weaponDesc"></p></section>
+<section class="box"><h2>当前武器</h2><canvas class="weapon-icon" id="weaponArt" width="204" height="52" aria-hidden="true"></canvas><div class="weapon-name" id="weaponName"></div><p class="weapon-desc" id="weaponDesc"></p><dl class="weapon-stats" id="weaponStats" aria-label="当前武器数值"></dl></section>
 <section class="box"><h2>当前任务</h2><p class="weapon-desc" id="areaTheme" hidden></p><ul id="missionMonsters" class="monster-list" aria-label="本地图敌人" hidden></ul><p class="weapon-desc" id="terrainInfo" hidden></p><p class="objective" id="objective" aria-live="polite">启动检修终端，进入地下工厂。</p><h2 style="margin:14px 0 5px">已装配模块</h2><p class="upgrades" id="upgrades">暂无</p></section>
 </aside>
 </div>
@@ -1255,6 +1256,7 @@ function updateHUD(){
  $('locationName').textContent=room>=0&&room<ROOM_COUNT?map.chapterName:room===ROOM_COUNT?core.name:'检修任务';
  $('weaponName').textContent=player.weapon.name;
  $('weaponDesc').textContent=player.weapon.desc;
+ renderWeaponStats(player);
  $('upgrades').textContent=chosen.map(u=>u.name).join(' · ')||'暂无';
  const icon=$('weaponArt').getContext('2d');icon.clearRect(0,0,204,52);
  icon.fillStyle='#1b2a27';for(let x=3;x<204;x+=10)for(let y=5;y<52;y+=10)icon.fillRect(x,y,1,1);
@@ -1598,14 +1600,27 @@ function startDash(){
 function bullet(x,y,a,speed,values){
  bullets.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:2,ttl:1.6,hit:new Set(),...values});
 }
+const PELLET_ANGLES={scatter:[-.28,-.14,0,.14,.28],ice:[-.085,.085]};
+const shotDelay=p=>p.weapon.rate*p.fireMult;
+const shotDamage=p=>p.weapon.damage*p.damage;
+function renderWeaponStats(p){
+ const weapon=p.weapon, format=n=>String(Number(n.toFixed(2)));
+ const damage=shotDamage(p), pellets=PELLET_ANGLES[weapon.kind]?.length??1;
+ const impact=weapon.kind==='blast'
+  ?`${format(damage*.66)}–${format(damage)} <small>爆炸边缘至中心</small>`
+  :pellets>1?`${format(damage)} × ${pellets} <small>每颗弹丸</small>`:format(damage);
+ const speed=weapon.kind==='scatter'
+  ?`${Math.round(weapon.speed*.88)}–${Math.round(weapon.speed*1.1)}`:`${weapon.speed}`;
+ $('weaponStats').innerHTML=`<div><dt>伤害</dt><dd>${impact}</dd></div><div><dt>射速</dt><dd>${format(1/shotDelay(p))} 次/秒</dd></div><div><dt>弹速</dt><dd>${speed} 像素/秒</dd></div>`;
+}
 function shoot(){
  const p=player, w=p.weapon, a=p.angle, x=p.x+Math.cos(a)*15, y=p.y+Math.sin(a)*15;
- p.shot=w.rate*p.fireMult;p.flash=.08;shots++;
+ p.shot=shotDelay(p);p.flash=.08;shots++;
  const loot={paid:false};
- const spread=w.kind==='scatter'?[-.28,-.14,0,.14,.28]:w.kind==='ice'?[-.085,.085]:[w.kind==='smg'?rand(-.09,.09):0];
+ const spread=PELLET_ANGLES[w.kind]??[w.kind==='smg'?rand(-.09,.09):0];
  for(const offset of spread){
   bullet(p.x,p.y,a+offset,w.speed*(w.kind==='scatter'?rand(.88,1.1):1),{
-   damage:w.damage*p.damage,color:w.color,kind:w.kind,loot,
+   damage:shotDamage(p),color:w.color,kind:w.kind,loot,
    bounce:w.kind==='bounce'?3:w.kind==='saw'?1:0,pierce:w.kind==='rail'?4:w.kind==='saw'?2:0,
    r:w.kind==='saw'?5:w.kind==='blast'?4:2,ttl:w.kind==='scatter'?.43:w.kind==='ice'?.72:w.kind==='blast'?.92:1.65
   });
