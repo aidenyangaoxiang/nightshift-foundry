@@ -305,6 +305,7 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
  .reveal-footer{padding-top:.65rem}
 }
 .map-permit p{font-size:13px;color:#dfca9b;margin:0 0 9px}.map-permit .primary{background:#f1cf92;border-color:#f6dfab;color:#24190e;box-shadow:4px 4px #755a37}.map-permit .primary:disabled{box-shadow:none}
+.armory-stats{display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 0 0;color:#dbece4;font-size:12px}.armory-stats div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}.armory-stats dt{color:#9db2a9}.armory-stats dd{margin:0;font-variant-numeric:tabular-nums;font-weight:650}.armory-row .armory-stats small{display:inline;margin:0 0 0 3px;font-size:11px;font-weight:400}
 </style>
 </head>
 <body>
@@ -1420,7 +1421,7 @@ function renderArmory(){
  $('armoryCount').textContent=`${owned.size} / ${WEAPONS.length} 已收藏`;
  $('armoryList').innerHTML=weapons.map(w=>{
   const id=weaponId(w), acquired=owned.has(id), locked=w.theme&&!mapAvailable(profile,themePosition(w.theme)), cost=shopPrice(w);
-  return `<div class="armory-row ${acquired?'':'unowned'}"><canvas id="armory-icon-${id}" class="weapon-thumb" width="96" height="46" aria-hidden="true"></canvas><div><strong>${w.name}</strong><small>${w.desc}</small></div><button type="button" class="quiet" id="buy-${id}" ${acquired||locked||profile.gold<cost?'disabled':''}>${acquired?'已收藏':locked?'地图未解锁':`购买 · ${cost} 金币`}</button></div>`;
+  return `<div class="armory-row ${acquired?'':'unowned'}"><canvas id="armory-icon-${id}" class="weapon-thumb" width="96" height="46" aria-hidden="true"></canvas><div><strong>${w.name}</strong><small>${w.desc}</small><dl class="armory-stats" aria-label="基础属性"><div><dt>类型</dt><dd>${WEAPON_TYPES[w.kind]}</dd></div>${weaponStatsMarkup(w)}</dl></div><button type="button" class="quiet" id="buy-${id}" ${acquired||locked||profile.gold<cost?'disabled':''}>${acquired?'已收藏':locked?'地图未解锁':`购买 · ${cost} 金币`}</button></div>`;
  }).join('');
  for(const weapon of weapons){
   const id=weaponId(weapon);
@@ -2216,15 +2217,19 @@ function bullet(x,y,a,speed,values){
 const PELLET_ANGLES={scatter:[-.28,-.14,0,.14,.28],ice:[-.085,.085]};
 const shotDelay=p=>p.weapon.rate*p.fireMult;
 const shotDamage=p=>p.weapon.damage*p.damage;
-function renderWeaponStats(p){
- const weapon=p.weapon, format=n=>String(Number(n.toFixed(2)));
- const damage=shotDamage(p), pellets=PELLET_ANGLES[weapon.kind]?.length??1;
+const WEAPON_TYPES={pulse:'单发',scatter:'散弹',bounce:'反弹',rail:'穿透',smg:'速射',blast:'爆炸',ice:'减速',arc:'连锁电弧',saw:'飞轮'};
+function weaponStatsMarkup(weapon,damage=weapon.damage,delay=weapon.rate){
+ const format=n=>String(Number(n.toFixed(2)));
+ const pellets=PELLET_ANGLES[weapon.kind]?.length??1;
  const impact=weapon.kind==='blast'
   ?`${format(damage*.66)}–${format(damage)} <small>爆炸边缘至中心</small>`
   :pellets>1?`${format(damage)} × ${pellets} <small>每颗弹丸</small>`:format(damage);
  const speed=weapon.kind==='scatter'
   ?`${Math.round(weapon.speed*.88)}–${Math.round(weapon.speed*1.1)}`:`${weapon.speed}`;
- $('weaponStats').innerHTML=`<div><dt>伤害</dt><dd>${impact}</dd></div><div><dt>射速</dt><dd>${format(1/shotDelay(p))} 次/秒</dd></div><div><dt>弹速</dt><dd>${speed} 像素/秒</dd></div>`;
+ return `<div><dt>伤害</dt><dd>${impact}</dd></div><div><dt>射速</dt><dd>${format(1/delay)} 次/秒</dd></div><div><dt>弹速</dt><dd>${speed} 像素/秒</dd></div>`;
+}
+function renderWeaponStats(p){
+ $('weaponStats').innerHTML=weaponStatsMarkup(p.weapon,shotDamage(p),shotDelay(p));
 }
 function shoot(){
  const p=player, w=p.weapon, a=p.angle, x=p.x+Math.cos(a)*15, y=p.y+Math.sin(a)*15;
