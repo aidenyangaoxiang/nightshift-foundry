@@ -20,7 +20,9 @@ An original pixel-art, top-down roguelite shooter. Take control of a repair robo
 
 ## Chapters and combat
 
-Start in **Maintenance Depot**. Each mission covers three combat rooms within a single themed chapter. Clear all three rooms to return home and unlock the next chapter in the campaign. You can replay any unlocked chapter from home. The final chapter leads to the central reactor boss.
+Start in **Maintenance Depot**. Each mission covers three combat rooms within a single themed chapter. Clear all three rooms to return home and unlock the next chapter for free. You can replay any unlocked chapter from home. The final chapter leads to the central reactor boss.
+
+You can buy access to any locked chapter directly from the map selection screen. The second chapter costs 88 gold, and the price increases by 12 gold at each subsequent campaign position. The chapter clear count only reflects completed missions. The same illustrated map dossier appears when you first unlock a chapter through a clear or a purchase.
 
 There are **21 chapter themes and 63 combat rooms**. Each chapter has its own enemy roster, and its three rooms vary the cover and terrain layout. Enemy types and spawn positions are rerolled within the chapter's roster.
 
@@ -34,7 +36,7 @@ Enemies attack in waves. The first chapter has 10, 15, and 20 enemies in its thr
 
 ### Weapons and loadouts
 
-The armory keeps weapons permanently after you pick them up in a mission or buy them with gold at home. Each of the 21 chapters has a signature weapon. Unlocking a chapter also opens its weapon in the shop. Unlocking a hero adds that hero’s starting weapon to your armory.
+The armory keeps weapons permanently after you pick them up in a mission or buy them with gold at home. Both pickups and shop purchases show an illustrated weapon dossier when they add a weapon to your armory for the first time. Each of the 21 chapters has a signature weapon. Unlocking a chapter also opens its weapon in the shop. Unlocking a hero adds that hero’s starting weapon to your armory.
 
 Before entering each combat room, pick up to four, five, or six weapons based on hero level. During combat, use the backpack or keys 1–6 to switch between them.
 
@@ -44,7 +46,7 @@ Hazards change position between rooms and leave a safe route around them. Jungle
 
 ## Maintenance office
 
-The home screen is the maintenance office. The left door opens the hero gallery, the top door opens the monster bestiary, the bottom door opens the permanent armory, and the right door starts a challenge. Browse the full bestiary or filter it by theme. Entries stay gray until you encounter their enemy in combat. The first encounter with an enemy and the first unlock of a weapon, hero, or map show an illustrated reveal card. Combat pauses while a reveal is open. The armory and pre-room loadout display pixel previews of the corresponding weapons. The office, each of the 21 map themes, and the reactor boss have distinct synthesized music loops. Music and sound effects have independent controls. Walking and selecting interface controls produce brief synthesized sound effects.
+The home screen is the maintenance office. The left door opens the hero gallery, the top door opens the monster bestiary, the bottom door opens the permanent armory, and the right door starts a challenge. Browse the full bestiary or filter it by theme. Entries stay gray until you encounter their enemy in combat. Your first encounter with each enemy and first unlock of each hero show illustrated reveal cards. Combat pauses while a reveal is open. The armory and pre-room loadout display pixel previews of the corresponding weapons. The office, each of the 21 map themes, and the reactor boss have distinct synthesized music loops. Music and sound effects have independent controls. Walking and selecting interface controls produce brief synthesized sound effects.
 
 ## Heroes and progression
 
