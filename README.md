@@ -1,45 +1,62 @@
-# 夜班维修员 · Nightshift
+# Nightshift Foundry
 
-原创像素风俯视角地牢射击游戏。你是一台夜班维修机器人，要穿过失控的地下工厂，关闭中央反应堆。
+An original pixel-art, top-down roguelite shooter. Take control of a night-shift repair robot, fight through two themed chapters, and shut down the central reactor.
 
-## 开始游戏
+![Nightshift Foundry gameplay showing the player robot, a combat room, and the mission HUD](docs/gameplay.jpg)
 
-下载仓库后，用桌面浏览器打开 `index.html`。游戏使用 Canvas 和 Web Audio，可离线运行，无需安装依赖。
+## Play
 
-| 操作 | 按键 |
+[Play the hosted version](https://nightshift-foundry.prime-loach-9536.chatgpt.site) with a ChatGPT account that has access to the private site. To play offline, clone or download this repository and open `index.html` in a desktop browser. The game uses Canvas and Web Audio and runs without a build step or package installation.
+
+| Action | Control |
 | --- | --- |
-| 移动 | WASD |
-| 瞄准和射击 | 移动鼠标，按住左键 |
-| 冲刺 | Space |
-| 拾取、开箱、拆礼物和进门 | E |
-| 打开或关闭背包 | B |
-| 切换武器 | 1–4 |
-| 暂停 | Esc |
+| Move | WASD |
+| Aim and fire | Mouse and left mouse button |
+| Dash | Space |
+| Pick up items, open containers, and enter doors | E |
+| Open or close the backpack | B |
+| Switch weapons | 1–4 |
+| Pause | Esc |
 
-开局选择第一章主题，也可以让游戏随机选择。每局连续打两章，每章在同一主题下经过三个不同子关，第二章随机选择另一个主题。第一章打完才换主题。完成两章后进入中央反应堆挑战 Boss。
+## Chapters and combat
 
-六个子关分别有 10、15、20、25、30、35 个敌人，分波登场。每个主题都有专属敌群，当前主题里的怪物种类与出生位置会随机抽取。越往后敌人的生命和移动速度越高，也更容易遇到装甲、迅捷或超频精英。清完每个子关可以从三项模块中选一项。守卫可能掉落礼物，拆开可获得维修、额外生命、护盾或武器。
+Choose your first theme or let the game pick it. Each run takes you through **two chapters of three combat rooms each**. The second chapter is randomly chosen from the remaining themes. Clear all six rooms to reach the central reactor boss.
 
-背包有 4 个槽位。拾取武器时会自动装备。有空位时保留原武器，背包满后拾取会替换手上的武器，旧武器留在地面。新一局从脉冲手枪重新开始。
+There are **21 chapter themes and 63 combat rooms**. Each chapter has its own enemy roster, and its three rooms vary the cover and terrain layout. Enemy types and spawn positions are rerolled within the chapter's roster.
 
-## 主题章节
-
-21 个主题各有三个战斗子关，共 63 个。地铁章、宇宙章和检修仓章是独立的路线。地图所属章节决定敌群，章内的房间改变掩体和地形布局。
-
-| 主题 | 关联子关 | 专属敌人举例 |
+| Chapter | Combat rooms | Example enemies |
 | --- | --- | --- |
-| 废弃地铁站 | 封闭月台、鼠穴隧道、换轨控制室 | 隧道鼠怪、铁壳蟑螂怪 |
-| 宇宙观测站 | 观测站接驳舱、星图长廊、离子天文台 | 独立的宇宙敌群 |
-| 检修仓 | 外侧检修坪、零件与备件库、自动检修大厅 | 专属检修机器人 |
+| Abandoned Metro | Sealed Platform, Rat Tunnel, Track Control Room | Tunnel Rats, Iron-Shell Roaches |
+| Orbital Observatory | Docking Bay, Star Chart Corridor, Ion Observatory | Stardust Eyes, Void Tendrils |
+| Maintenance Depot | Service Apron, Spare Parts Store, Automated Maintenance Hall | Wrench Droids, Heavy Tread Units |
 
-## 英雄和货币
+The six rooms have **10, 15, 20, 25, 30, and 35 enemies** respectively, split into waves. Later rooms have tougher, faster enemies and more elite variants. After each room, choose one of three upgrades for the current run. Gift drops can provide repairs, extra health, a shield, or a weapon.
 
-主页展示五名英雄的介绍、初始武器和属性。小扳手可直接使用，其余英雄用金币解锁。每累计击败 3 个敌人获得 1 金币。一次开火命中后掉落 1 银币，靠近拾取后可在主页按 50 银币兑换 1 金币。进入下一间房之前记得拾取银币。已拾取的货币、已解锁英雄和当前选择保存在当前浏览器里。
+The four-slot backpack stores weapons for the current run. A pickup immediately equips the new weapon. If your backpack is full, the weapon you were holding stays on the floor as a pickup.
 
-## 环境障碍
+### Terrain hazards
 
-丛林、火山、北极等主题的子关各有可绕开的地形区域，地形的位置随子关变化。丛林沼泽和沙漠流沙会使普通移动减半，北极薄冰会让停下或转向变慢。火山岩浆池、锻造线熔渣和过滤站酸液会持续扣血。古墓机关、地铁轨道和高压母线会先闪烁预警再生效。风、输送带和失压气流会把机体推向标记方向。
+Hazards change position between rooms and leave a safe route around them. Jungle swamps and desert quicksand slow movement, Arctic thin ice keeps you sliding after you release the controls, and lava deals damage while you stand in it. Tomb traps and electrified rails warn you before activating. Conveyor belts, wind, and escaping air push you in their marked direction.
 
-## 许可证
+## Heroes and progression
 
-代码和游戏内程序生成的美术采用 MIT 许可证，见 [LICENSE](LICENSE)。
+The home screen shows **nine playable robots**, each with a portrait, base stats, and a starting weapon. The maintenance robot is available immediately. Spend gold to unlock the other robots and level up each unlocked hero independently.
+
+| New level | Gold cost | Bonus gained |
+| --- | ---: | --- |
+| 2 | 6 | +1 maximum HP |
+| 3 | 10 | +10% weapon damage |
+| 4 | 16 | 12% shorter dash cooldown |
+| 5 | 24 | +1 maximum HP and another 10% weapon damage |
+
+At level 5, the cumulative bonuses are **+2 maximum HP, +20% weapon damage, and a 12% shorter dash cooldown**.
+
+- Earn **1 gold for every 3 enemies defeated** across runs.
+- A successful shot drops **1 silver**. Move close to collect it before leaving the room.
+- Exchange **50 silver for 1 gold** on the home screen.
+
+Your collected currency, hero unlocks, hero levels, and selected hero are saved in your current browser.
+
+## License
+
+The source code and original procedural game art are available under the [MIT License](LICENSE).

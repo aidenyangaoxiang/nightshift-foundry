@@ -15,6 +15,7 @@
 #areaTheme{color:var(--mint);margin-bottom:8px}#terrainInfo{color:#e6cba3;margin-bottom:8px}.bag-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bag-grid .card{min-height:71px}.bag-grid .selected{border-color:var(--mint);background:#20392b}.bag-grid .card:disabled{opacity:.68}.level{padding-block:5px}.route{gap:4px}.life{max-width:250px;flex-wrap:wrap}
  .chapter-label{margin:5px 6px 0;color:var(--mint);font-size:12px;letter-spacing:.04em}.chapter-choice{margin:0 auto 14px;max-width:470px;text-align:left}.chapter-choice label{display:block;font-size:13px;color:#b9cec1;margin-bottom:6px}.chapter-choice select{appearance:none;width:100%;padding:9px 33px 9px 12px;border:1px solid #4b7058;color:var(--white);background:#172824;font:inherit}.select-wrap{position:relative}.select-wrap:after{content:'⌄';position:absolute;right:12px;top:5px;pointer-events:none;color:var(--mint)}.chapter-choice p{color:#bfd2c6;margin:8px 0 0;font-size:13px;white-space:normal}
 [hidden]{display:none!important}.home{padding:clamp(17px,4vw,45px) 0 8px}.home-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;padding:clamp(17px,3vw,32px);background:linear-gradient(125deg,#233b2d,#121c1c 66%);border:1px solid #405e4d}.home-banner h1{margin:0 0 7px;font-size:clamp(32px,5vw,61px);line-height:1.1;color:#ecffeb;letter-spacing:.09em}.home-banner p,.wallet p{margin:0;color:#b2c6ba;line-height:1.55}.home-bar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:24px 0 13px;flex-wrap:wrap}.home-bar h2{margin:0;font-size:21px}.wallet{display:flex;align-items:center;flex-wrap:wrap;gap:8px 13px;font-size:14px}.wallet b{color:#f9d391}.wallet .silver-count{color:#bce0f2}.wallet .quiet{color:#dcebdc}.hero-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr));gap:12px}.hero-card{background:#121d1d;border:1px solid var(--edge);padding:11px;display:flex;gap:7px;flex-direction:column;min-width:0}.hero-card.chosen{border-color:#a9eeac;background:#193027}.hero-card canvas{width:100%;height:auto;aspect-ratio:96/60;image-rendering:pixelated;background:#162423}.hero-card h3{font-size:18px;margin:3px 0 0}.hero-card p{margin:0;font-size:13px;line-height:1.55;color:#c1d3c9}.hero-card .role{color:#a8e4ae;font-size:12px;letter-spacing:.07em}.hero-card .hero-stats{margin-top:auto;color:#e0e7cd}.hero-card button{margin-top:4px;text-align:center;white-space:normal}.hero-rule{font-size:13px;color:#a5bab0;line-height:1.5;margin:14px 0 0}.header-money{color:#f0d091;font:700 12px var(--mono);white-space:nowrap}.header-money span:last-child{color:#bad9ec}@media(max-width:600px){.header-money{display:none}.hero-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top-right{gap:4px}.top-right .quiet{padding-inline:6px}}
+.hero-card .hero-level{color:#b8f3bd;font:750 12px var(--mono);letter-spacing:.08em}.hero-card .level-effect{font-size:12px;color:#dbccac}.hero-card .upgrade-hero{border-color:#536e50;color:#c9f1cb}.hero-card .upgrade-hero:disabled{color:#adc1a9}.hero-card .hero-actions{display:grid;gap:4px;margin-top:3px}.hero-card .hero-actions button{margin:0}
 </style>
 </head>
 <body>
@@ -603,6 +604,76 @@ const HEROES = [
   colors:{body:'#749da9',face:'#daf4ff',trim:'#3f6679',glow:'#acfff2',accent:'#8bb9ff',bg:'#183141'}
  }
 ];
+const EXTRA_HEROES = [
+ {
+  id:'echo',name:'回声',role:'折射工程机',intro:'熟悉每一面检修井的拐角，能让弹射枪清理直线视野外的敌人。',
+  statsText:'7 格生命 · 移动速度 +10% · 射击间隔 −16% · 武器伤害 −8%',
+  cost:18,hp:7,speed:174,dashCd:1.18,damage:.92,fireMult:.84,armor:false,weaponIndex:2,
+  colors:{body:'#9c76b9',face:'#f0cae6',trim:'#593e77',glow:'#f8baf2',accent:'#ffc6a2',bg:'#32263d'}
+ },
+ {
+  id:'mortar',name:'赤炉',role:'重型爆破机',intro:'外置熔芯舱能发射爆炸榴弹，适合对付快要合拢的敌群。',
+  statsText:'9 格生命 · 武器伤害 +18% · 移动速度 −9% · 射击间隔 +7%',
+  cost:31,hp:9,speed:144,dashCd:1.35,damage:1.18,fireMult:1.07,armor:false,weaponIndex:5,
+  colors:{body:'#b4644b',face:'#ffd1a0',trim:'#6d4041',glow:'#fff198',accent:'#ff8e66',bg:'#382521'}
+ },
+ {
+  id:'saw',name:'圆锯',role:'近身回收机',intro:'从废料线带来一台飞轮切割器，最擅长在狭窄通道里边跑边切。',
+  statsText:'9 格生命 · 移动速度 +7% · 1.08 秒冲刺冷却 · 武器伤害 −8%',
+  cost:46,hp:9,speed:169,dashCd:1.08,damage:.92,fireMult:1.04,armor:false,weaponIndex:8,
+  colors:{body:'#6f9a78',face:'#d3e2b0',trim:'#3b5949',glow:'#e1f69a',accent:'#f7c477',bg:'#21362d'}
+ },
+ {
+  id:'arc',name:'霆线',role:'连锁接线机',intro:'背负一对高压线圈，贴近的一群敌人可以被同一道电弧同时击中。',
+  statsText:'7 格生命 · 射击间隔 −22% · 武器伤害 +4% · 移动速度 −4%',
+  cost:60,hp:7,speed:151,dashCd:1.26,damage:1.04,fireMult:.78,armor:false,weaponIndex:7,
+  colors:{body:'#5e94ab',face:'#c8f1ef',trim:'#2c5a73',glow:'#9cffff',accent:'#ffec90',bg:'#163039'}
+ }
+];
+function drawExtraHeroPortrait(hero,{fill,shape,outline}){
+ const c=hero.colors;
+ if(hero.id==='echo'){
+  shape(outline,[[27,27],[33,15],[57,13],[70,20],[72,35],[63,45],[34,45]]);
+  shape(c.body,[[30,26],[35,18],[56,16],[67,21],[69,34],[61,42],[37,42]]);
+  shape(c.face,[[36,24],[46,17],[61,20],[61,33],[48,36],[37,32]]);
+  shape(c.trim,[[42,24],[51,20],[59,23],[57,29],[49,31],[42,29]]);
+  fill(c.glow,49,24,7,3);fill(c.glow,55,21,2,2);
+  fill(c.accent,62,31,10,3);fill(c.body,32,38,7,7);fill(c.body,57,39,9,7);
+  fill(c.glow,21,18,3,2);fill(c.accent,73,15,4,2);
+ }else if(hero.id==='mortar'){
+  fill(outline,29,21,39,27);fill(c.trim,31,23,35,22);
+  fill(c.body,34,20,27,23);fill(c.face,36,20,22,11);
+  fill(outline,39,22,16,7);fill(c.glow,42,25,10,2);
+  fill(outline,27,13,39,12);fill(c.body,29,14,36,9);
+  fill(outline,61,12,15,15);fill(c.face,63,14,11,11);fill(c.trim,66,17,6,6);
+  fill(c.accent,28,29,5,11);fill(c.accent,61,29,6,11);
+  fill(outline,34,42,10,6);fill(outline,53,42,10,6);
+  fill(c.face,35,43,8,3);fill(c.face,54,43,8,3);
+ }else if(hero.id==='saw'){
+  fill(outline,26,26,44,20);fill(c.trim,28,28,40,16);
+  fill(c.body,31,26,31,16);fill(c.face,35,16,22,18);
+  fill(c.trim,36,21,19,7);fill(c.glow,39,23,13,2);
+  fill(c.accent,33,16,4,3);fill(c.accent,56,18,4,3);
+  shape(outline,[[59,31],[65,24],[75,24],[82,31],[82,40],[75,47],[64,46],[59,40]]);
+  shape(c.accent,[[61,32],[65,27],[73,26],[79,31],[79,39],[74,44],[66,44],[61,39]]);
+  fill(c.trim,67,33,8,6);fill(c.face,69,34,4,4);
+  fill(outline,30,40,16,9);fill(c.body,31,42,13,5);
+  for(let x=32;x<44;x+=4)fill(c.face,x,43,2,2);
+ }else if(hero.id==='arc'){
+  fill(outline,29,25,39,19);fill(c.trim,31,27,35,15);fill(c.body,36,27,25,15);
+  for(const x of [27,60]){
+   fill(outline,x,11,10,23);fill(c.body,x+2,13,6,18);
+   for(let y=15;y<29;y+=4)fill(c.glow,x,y,10,2);
+  }
+  shape(c.face,[[38,21],[44,17],[55,19],[59,26],[57,35],[41,35],[38,30]]);
+  fill(c.trim,41,24,15,7);fill(c.glow,44,26,9,2);
+  fill(c.accent,47,36,5,4);fill(outline,34,40,12,8);fill(outline,52,40,12,8);
+  fill(c.body,36,43,7,3);fill(c.body,54,43,7,3);
+  shape(c.glow,[[46,12],[51,9],[50,6],[56,10],[52,10],[53,13]]);
+ }else return false;
+ return true;
+}
+HEROES.push(...EXTRA_HEROES);
 function drawHeroPortrait(canvas,hero){
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
@@ -624,6 +695,7 @@ function drawHeroPortrait(canvas,hero){
  for(let x=5;x<96;x+=8){fill(c.glow,x,52,2,1);fill('#141d29a0',x,56,4,1);}
  fill('#0c171daa',28,47,42,5);
  fill(c.trim,36,44,24,2);
+ if(drawExtraHeroPortrait(hero,{fill,shape,outline}))return;
  if(hero.id==='scout'){
   shape(outline,[[31,20],[65,14],[73,28],[67,37],[57,40],[51,46],[41,46],[38,40],[28,38]]);
   shape(c.body,[[33,21],[63,16],[70,28],[65,34],[51,37],[32,35]]);
@@ -695,14 +767,23 @@ const ELITES=[
 let muted=false, audio;
 try { muted=localStorage.getItem('nightshift-muted')==='1'; } catch {}
 const PROFILE_KEY='nightshift-profile-v1', SILVER_RATE=50, KILLS_PER_COIN=3;
-const blankProfile=()=>({kills:0,gold:0,silver:0,unlocked:[HEROES[0].id],selected:HEROES[0].id});
+const HERO_LEVELS=[
+ {hp:0,damage:0,dash:1},
+ {hp:1,damage:0,dash:1,cost:6,effect:'最大生命 +1'},
+ {hp:1,damage:.1,dash:1,cost:10,effect:'武器伤害 +10%'},
+ {hp:1,damage:.1,dash:.88,cost:16,effect:'冲刺冷却 −12%'},
+ {hp:2,damage:.2,dash:.88,cost:24,effect:'最大生命 +1，武器伤害再 +10%'}
+];
+const heroLevel=(data,id)=>data.levels[id]??1;
+const blankProfile=()=>({kills:0,gold:0,silver:0,unlocked:[HEROES[0].id],selected:HEROES[0].id,levels:{[HEROES[0].id]:1}});
 function readProfile(fallback){
  try{
   const data=JSON.parse(localStorage.getItem(PROFILE_KEY));
   if(!data||typeof data!=='object')return fallback;
   const total=n=>Number.isSafeInteger(n)&&n>=0?n:0;
   const unlocked=HEROES.filter(hero=>hero.cost===0||(Array.isArray(data.unlocked)&&data.unlocked.includes(hero.id))).map(hero=>hero.id);
-  return {kills:total(data.kills),gold:total(data.gold),silver:total(data.silver),unlocked,selected:unlocked.includes(data.selected)?data.selected:unlocked[0]};
+  const levels=Object.fromEntries(unlocked.map(id=>[id,clamp(total(data.levels?.[id]),1,HERO_LEVELS.length)]));
+  return {kills:total(data.kills),gold:total(data.gold),silver:total(data.silver),unlocked,levels,selected:unlocked.includes(data.selected)?data.selected:unlocked[0]};
  }catch{return fallback;}
 }
 let profile=readProfile(blankProfile());
@@ -728,8 +809,11 @@ function renderHome(message){
  $('profileHint').textContent=message||`累计击败 ${profile.kills} 只敌人 · 距下一枚金币 ${KILLS_PER_COIN-profile.kills%KILLS_PER_COIN} 只。子弹命中会掉银币，靠近拾取。`;
  $('heroGrid').innerHTML=HEROES.map(hero=>{
   const owned=profile.unlocked.includes(hero.id), selected=profile.selected===hero.id;
+  const level=heroLevel(profile,hero.id), next=HERO_LEVELS[level], current=HERO_LEVELS[level-1];
+  const bonuses=[current.hp?`生命 +${current.hp}`:'',current.damage?`伤害 +${Math.round(current.damage*100)}%`:'',current.dash<1?'冲刺冷却 −12%':''].filter(Boolean).join(' · ');
+  const action=owned?`<button type="button" class="quiet upgrade-hero" id="upgrade-${hero.id}" ${!next||profile.gold<next.cost?'disabled':''}>${next?`升至 ${level+1} 级 · ${next.cost} 金币`:'已满级'}</button>`:'';
   const label=selected?'已装备':owned?'装备英雄':`解锁并装备 · ${hero.cost} 金币`;
-  return `<article class="hero-card ${selected?'chosen':''}"><canvas id="portrait-${hero.id}" width="96" height="60" aria-hidden="true"></canvas><span class="role">${hero.role}</span><h3>${hero.name}</h3><p>${hero.intro}</p><p class="hero-stats">${hero.statsText}<br>初始武器 · ${WEAPONS[hero.weaponIndex].name}</p><button type="button" class="quiet" id="equip-${hero.id}" aria-label="${hero.name} · ${label}" ${selected||(!owned&&profile.gold<hero.cost)?'disabled':''}>${label}</button></article>`;
+  return `<article class="hero-card ${selected?'chosen':''}"><canvas id="portrait-${hero.id}" width="96" height="60" aria-hidden="true"></canvas><span class="role">${hero.role}</span><h3>${hero.name}</h3><span class="hero-level">${owned?`等级 ${level} / ${HERO_LEVELS.length}`:'尚未解锁'}</span><p>${hero.intro}</p><p class="hero-stats">${hero.statsText}<br>初始武器 · ${WEAPONS[hero.weaponIndex].name}</p>${owned?`<p class="level-effect">${bonuses?`已获得：${bonuses}<br>`:''}${next?`下一级：${next.effect}`:'已解锁全部升级'}</p>`:''}<div class="hero-actions"><button type="button" class="quiet" id="equip-${hero.id}" aria-label="${hero.name} · ${label}" ${selected||(!owned&&profile.gold<hero.cost)?'disabled':''}>${label}</button>${action}</div></article>`;
  }).join('');
  for(const hero of HEROES){
   drawHeroPortrait($('portrait-'+hero.id),hero);
@@ -737,11 +821,25 @@ function renderHome(message){
    const equipped=editProfile(data=>{
     if(!data.unlocked.includes(hero.id)){
      if(data.gold<hero.cost)return false;
-     data.gold-=hero.cost;data.unlocked.push(hero.id);
+     data.gold-=hero.cost;data.unlocked.push(hero.id);data.levels[hero.id]=1;
     }
     data.selected=hero.id;return true;
    });
    renderHome(equipped?`已装备 ${hero.name}`:'金币不足。');
+  };
+  const upgrade=$('upgrade-'+hero.id);
+  if(upgrade)upgrade.onclick=()=>{
+   const message=editProfile(data=>{
+    if(!data.unlocked.includes(hero.id))return '请先解锁这名英雄。';
+    const level=heroLevel(data,hero.id), next=HERO_LEVELS[level];
+    if(!next)return '这名英雄已经满级。';
+    if(data.gold<next.cost)return '金币不足。';
+    data.gold-=next.cost;data.levels[hero.id]=level+1;
+    return `${hero.name} 升至 ${level+1} 级 · ${next.effect}`;
+   });
+   renderHome(message);
+   const nextButton=$('upgrade-'+hero.id);
+   if(nextButton&&!nextButton.disabled)nextButton.focus();
   };
  }
 }
@@ -759,8 +857,9 @@ window.addEventListener('storage',e=>{
  if(mode==='menu')renderHome();else updateBalance();
 });
 const newPlayer=(hero=HEROES[0])=>{
- const weapon=WEAPONS[hero.weaponIndex];
- return {hero,x:76,y:200,r:10,hp:hero.hp,maxHp:hero.hp,bag:[weapon],equipped:0,weapon,speed:hero.speed,damage:hero.damage,fireMult:hero.fireMult,dashCd:hero.dashCd,phase:0,ram:0,inv:0,flash:0,shot:0,dash:0,dashLeft:0,dx:1,dy:0,angle:0,armor:hero.armor,shield:hero.armor};
+ const weapon=WEAPONS[hero.weaponIndex], level=heroLevel(profile,hero.id), bonus=HERO_LEVELS[level-1];
+ const hp=hero.hp+bonus.hp;
+ return {hero,level,x:76,y:200,r:10,hp,maxHp:hp,bag:[weapon],equipped:0,weapon,speed:hero.speed,damage:hero.damage*(1+bonus.damage),fireMult:hero.fireMult,dashCd:hero.dashCd*bonus.dash,phase:0,ram:0,inv:0,flash:0,shot:0,dash:0,dashLeft:0,dx:1,dy:0,angle:0,armor:hero.armor,shield:hero.armor};
 };
 player=newPlayer();
 function tone(freq,dur=.07,type='square',volume=.045,end=freq*.55){
