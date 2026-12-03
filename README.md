@@ -44,7 +44,7 @@ Hazards change position between rooms and leave a safe route around them. Jungle
 
 ## Maintenance office
 
-The home screen is the maintenance office. The left door opens the hero gallery, the top door opens the monster bestiary, the bottom door opens the permanent armory, and the right door starts a challenge. Browse the full bestiary or filter it by theme. Entries stay gray until you encounter their enemy in combat. The armory and pre-room loadout display pixel previews of the corresponding weapons. The office, combat rooms, and reactor boss use separate synthesized music loops. Music and sound effects have independent controls. Walking and selecting interface controls produce brief synthesized sound effects.
+The home screen is the maintenance office. The left door opens the hero gallery, the top door opens the monster bestiary, the bottom door opens the permanent armory, and the right door starts a challenge. Browse the full bestiary or filter it by theme. Entries stay gray until you encounter their enemy in combat. The armory and pre-room loadout display pixel previews of the corresponding weapons. The office, each of the 21 map themes, and the reactor boss have distinct synthesized music loops. Music and sound effects have independent controls. Walking and selecting interface controls produce brief synthesized sound effects.
 
 ## Heroes and progression
 
@@ -65,7 +65,7 @@ At level 5, the cumulative bonuses are **+2 maximum HP, +20% weapon damage, and 
 - A successful shot drops **1 silver**. Move close to collect it before leaving the room.
 - Exchange **50 silver for 1 gold** on the home screen.
 
-Your collected currency, hero unlocks, hero levels, selected hero, chapter progress, and armory are saved in your current browser.
+Your collected currency, hero unlocks, hero levels, selected hero, chapter progress, and armory are saved in your current browser. Runs also save at room entry and after a cleared room's upgrade choice. Resume from the office. An unfinished fight restarts at its room checkpoint, while completed rooms and previously collected currency remain recorded. Starting a new run replaces the current run checkpoint.
 
 ## License
 
