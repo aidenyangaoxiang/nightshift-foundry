@@ -15,7 +15,7 @@ An original pixel-art, top-down roguelite shooter. Take control of a repair robo
 | Dash | Space |
 | Pick up items, open containers, and enter doors | E |
 | Open or close the backpack | B |
-| Switch weapons | 1–4 |
+| Switch weapons | 1–6 |
 | Pause | Esc |
 
 ## Chapters and combat
@@ -36,7 +36,7 @@ Enemies attack in waves. The first chapter has 10, 15, and 20 enemies in its thr
 
 The armory keeps weapons permanently after you pick them up in a mission or buy them with gold at home. Each of the 21 chapters has a signature weapon. Unlocking a chapter also opens its weapon in the shop. Unlocking a hero adds that hero’s starting weapon to your armory.
 
-Before entering each combat room, pick up to four weapons from your armory. During combat, use the backpack or keys 1–4 to switch between them.
+Before entering each combat room, pick up to four, five, or six weapons based on hero level. During combat, use the backpack or keys 1–6 to switch between them.
 
 ### Terrain hazards
 
@@ -55,9 +55,9 @@ All hero portraits and levels 2–5 stay visible, with locked heroes and unearne
 | New level | Gold cost | Bonus gained |
 | --- | ---: | --- |
 | 2 | 6 | +1 maximum HP |
-| 3 | 10 | +10% weapon damage |
+| 3 | 10 | +10% weapon damage and a fifth backpack slot |
 | 4 | 16 | 12% shorter dash cooldown |
-| 5 | 24 | +1 maximum HP and another 10% weapon damage |
+| 5 | 24 | +1 maximum HP, another 10% weapon damage, and a sixth backpack slot |
 
 At level 5, the cumulative bonuses are **+2 maximum HP, +20% weapon damage, and a 12% shorter dash cooldown**.
 
