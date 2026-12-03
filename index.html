@@ -168,6 +168,7 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 .reveal-card[data-kind="monster"]{--reveal-accent:#e6a5ff;--reveal-glow:#6f3f77}
 .reveal-card[data-kind="weapon"]{--reveal-accent:#ffd485;--reveal-glow:#77522c}
 .reveal-card[data-kind="hero"]{--reveal-accent:#8ceee5;--reveal-glow:#296a75}
+.reveal-card[data-kind="hero-level"]{--reveal-accent:#ffed99;--reveal-glow:#805b2e}
 .reveal-card[data-kind="map"]{--reveal-accent:#a9f09b;--reveal-glow:#3e7441}
 .reveal-card::before{
  content:"";
@@ -297,6 +298,16 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
  55%{opacity:1;filter:brightness(1.4)}
  100%{opacity:1;transform:none;filter:drop-shadow(0 4px 0 #07191da0)}
 }
+@keyframes hero-level-rise{
+ 0%{opacity:0;transform:translateY(56px) scale(.88)}
+ 65%{opacity:1;transform:translateY(-7px) scale(1.025)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes hero-level-power{
+ 0%{opacity:0;transform:translateY(18px) scale(.85)}
+ 55%{opacity:1;transform:translateY(-4px) scale(1.1);filter:brightness(1.6) drop-shadow(0 0 12px #ffe18e)}
+ 100%{opacity:1;transform:none;filter:drop-shadow(0 4px 0 #07191da0)}
+}
 @keyframes map-card-expand{
  0%{opacity:0;transform:translateY(22px) scale(.94,.18)}
  65%{opacity:1;transform:translateY(-3px) scale(1.008,1.02)}
@@ -319,6 +330,8 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
  #revealDialog[open] .reveal-in .reveal-visual::after{animation:reveal-card-scan .74s .12s ease-out both}
  #revealDialog[open] .reveal-in[data-kind="hero"]{animation:hero-card-swoop .46s cubic-bezier(.18,.75,.26,1) both}
  #revealDialog[open] .reveal-in[data-kind="hero"] canvas{animation:hero-art-ignite .54s .075s ease-out both}
+ #revealDialog[open] .reveal-in[data-kind="hero-level"]{animation:hero-level-rise .48s cubic-bezier(.18,.75,.26,1) both}
+ #revealDialog[open] .reveal-in[data-kind="hero-level"] canvas{animation:hero-level-power .55s .08s ease-out both}
  #revealDialog[open] .reveal-in[data-kind="map"]{animation:map-card-expand .46s cubic-bezier(.18,.75,.26,1) both}
  #revealDialog[open] .reveal-in[data-kind="map"] canvas{animation:map-art-sweep .6s .1s cubic-bezier(.18,.75,.26,1) both}
 }
@@ -1569,17 +1582,19 @@ function renderHome(message){
   };
   const upgrade=$('upgrade-'+hero.id);
   if(upgrade)upgrade.onclick=()=>{
-   const message=editProfile(data=>{
-    if(!data.unlocked.includes(hero.id))return '请先解锁这名英雄。';
-    const level=heroLevel(data,hero.id), next=HERO_LEVELS[level];
-    if(!next)return '这名英雄已经满级。';
-    if(data.gold<next.cost)return insufficientGold(next.cost,data.gold);
-    data.gold-=next.cost;data.levels[hero.id]=level+1;
-    return `${hero.name} 升至 ${level+1} 级 · ${next.effect}`;
+   const {message,level}=editProfile(data=>{
+    if(!data.unlocked.includes(hero.id))return {message:'请先解锁这名英雄。'};
+    const newLevel=heroLevel(data,hero.id)+1, next=HERO_LEVELS[newLevel-1];
+    if(!next)return {message:'这名英雄已经满级。'};
+    if(data.gold<next.cost)return {message:insufficientGold(next.cost,data.gold)};
+    data.gold-=next.cost;data.levels[hero.id]=newLevel;
+    return {level:newLevel,message:`${hero.name} 升至 ${newLevel} 级 · ${next.effect}`};
    });
    renderHome(message);
    const nextButton=$('upgrade-'+hero.id);
-   if(nextButton&&!nextButton.disabled)nextButton.focus();
+   const nextFocus=nextButton&&!nextButton.disabled?nextButton:$('heroThemeFilter');
+   if(level)queueUnlocks([{kind:'hero-level',id:hero.id,level}],nextFocus);
+   else nextFocus.focus();
   };
  }
 }
@@ -3289,7 +3304,7 @@ function drawOffice(canvas){
  block('#88b1a5',297,193,4,2);block('#88b1a5',336,193,4,2);
 }
 const revealQueue=[];
-const REVEAL_LABELS={monster:'首次遭遇',weapon:'新武器入库',hero:'英雄已解锁',map:'新地图已解锁'};
+const REVEAL_LABELS={monster:'首次遭遇',weapon:'新武器入库',hero:'英雄已解锁','hero-level':'英雄升级',map:'新地图已解锁'};
 const MAP_BRIEFINGS={
  DEPOT:'事故发生前，这里是夜班领取工具和交接工单的第一站。现在，自动清障指令把所有来访者都识别成了废料。',
  COOLANT:'事故发生后，回路还在满负荷抽送冷媒。结霜的管线和失控泵组封住了通往锻造线的路。',
@@ -3325,7 +3340,7 @@ function queueUnlocks(entries,returnFocus=document.activeElement){
  dialog.showModal();
  renderUnlock();
 }
-function unlockDetails({kind,id}){
+function unlockDetails({kind,id,level}){
  if(kind==='monster'){
   const home=THEMES.find(theme=>theme.roster.includes(id));
   return {title:monsterName(id),where:home?.name??core.name,description:MONSTER_ROLES[behaviorOf({type:id})]};
@@ -3335,8 +3350,13 @@ function unlockDetails({kind,id}){
   const where=THEMES[themePosition(weapon.theme)]?.name??'通用武器';
   return {title:weapon.name,where,description:weapon.desc};
  }
- if(kind==='hero'){
+ if(kind==='hero'||kind==='hero-level'){
   const hero=HEROES.find(entry=>entry.id===id);
+  if(kind==='hero-level'){
+   const capacity=bagSize(level);
+   const bag=capacity>bagSize(level-1)?`（现为 ${capacity} 格）`:'';
+   return {title:hero.name,where:`等级 ${level-1} → ${level}`,description:HERO_LEVELS[level-1].effect+bag};
+  }
   return {title:hero.name,where:THEMES[themePosition(hero.theme)].name+' · '+hero.role,description:hero.intro+' '+ADAPTATIONS[hero.theme].desc};
  }
  const theme=THEMES[themePosition(id)];
@@ -3352,7 +3372,7 @@ function drawUnlockArt({kind,id}){
   sample.width=64;sample.height=56;drawMonsterIcon(sample,id);ratio=2.9;
  }else if(kind==='weapon'){
   sample.width=96;sample.height=46;drawWeaponThumbnail(sample,weaponById(id));ratio=3;
- }else if(kind==='hero'){
+ }else if(kind==='hero'||kind==='hero-level'){
   drawHeroPortrait(sample,HEROES.find(hero=>hero.id===id));ratio=2.65;
  }else{
   c.imageSmoothingEnabled=false;
@@ -3382,6 +3402,7 @@ function renderUnlock(){
  void card.offsetWidth;
  card.classList.add('reveal-in');
  if(entry.kind==='hero'||entry.kind==='map')tone(170,.2,'triangle',.055,620);
+ if(entry.kind==='hero-level')tone(300,.28,'triangle',.058,960);
  tone(510,.16,'triangle',.09,840);
  $('revealNext').focus();
 }
