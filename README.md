@@ -14,7 +14,7 @@ An original pixel-art, top-down roguelite shooter. Take control of a repair robo
 | Aim and fire | Mouse and left mouse button |
 | Dash | Space |
 | Pick up items, open containers, and enter doors | E |
-| Use a repair pack | Q |
+| Use the selected quick supply | Q |
 | Activate the equipped skill | F |
 | Open or close the backpack | B |
 | Switch weapons | 1–6 |
@@ -67,15 +67,25 @@ The home screen is the maintenance office. The left door opens the hero gallery,
 
 ### Supply shop
 
-Use the amber terminal in the office to buy supplies with gold. Repair packs cost 4 gold each. Press **Q** to spend one and restore up to 3 HP. Packs remain in stock until used.
+Use the amber terminal in the office to buy supplies with gold. Select a quick supply in the shop and press **Q** to use one. You can switch to a different quick supply in the backpack during a run. Each item has its own stock, and unused items carry over between runs.
 
-Each skill is a permanent unlock. Equip one at the shop before starting a run, then press **F** to activate it. Resuming a saved run keeps its equipped skill and cooldown. Any repair packs you buy before resuming are available immediately.
+| Supply | Gold | Effect |
+| --- | ---: | --- |
+| Repair Pack | 4 | Restore up to 3 HP |
+| Heavy Repair Pack | 7 | Restore up to 5 HP |
+| Emergency Armor Plate | 6 | Absorb the next hit |
+| Dash Coolant | 6 | Ready the dash immediately and halve its cooldown for 8 seconds |
+
+Each skill is a permanent unlock. Equip one at the shop before starting a run, then press **F** to activate it. Resuming a saved run keeps its equipped skill, timers, and quick supply selection. Any supplies you buy before resuming are available immediately.
 
 | Skill | Gold | Effect | Cooldown |
 | --- | ---: | --- | ---: |
 | Emergency Shield | 14 | Absorb the next hit | 22 s |
+| Phase Dodge | 18 | Become invulnerable for 1.5 seconds | 24 s |
 | Shock Pulse | 20 | Deal 42 damage within 104 pixels to enemies in line of sight | 18 s |
+| Cryo Field | 22 | Slow normal enemies in line of sight within 125 pixels for 4 seconds | 18 s |
 | Fire Control Overclock | 24 | Reduce time between shots by 30% for 5 seconds | 24 s |
+| Rail Volley | 26 | Fire 3 shots that deal 25 damage each and penetrate up to 2 additional targets | 20 s |
 
 ## Heroes and progression
 
