@@ -38,6 +38,15 @@ Enemies attack in waves. The first chapter has 10, 15, and 20 enemies in its thr
 
 The armory keeps weapons permanently after you pick them up in a mission or buy them with gold at home. Both pickups and shop purchases show an illustrated weapon dossier when they add a weapon to your armory for the first time. Each of the 21 chapters has a signature weapon. Unlocking a chapter also opens its weapon in the shop. Unlocking a hero adds that hero’s starting weapon to your armory.
 
+Owned weapons can be upgraded individually in the permanent armory. The armory shows their current stats and previews the next upgrade. The bonuses below are relative to level 1 and carry over to any hero or chapter that uses the weapon.
+
+| New weapon level | Gold cost | Damage bonus | Time between shots |
+| --- | ---: | ---: | ---: |
+| 2 | 5 | +10% | Base |
+| 3 | 9 | +20% | −4% |
+| 4 | 14 | +30% | −8% |
+| 5 | 20 | +40% | −12% |
+
 Before entering each combat room, pick up to four, five, or six weapons based on hero level. During combat, use the backpack or keys 1–6 to switch between them.
 
 ### Terrain hazards
@@ -67,7 +76,7 @@ At level 5, the cumulative bonuses are **+2 maximum HP, +20% weapon damage, and 
 - A successful shot drops **1 silver**. Move close to collect it before leaving the room.
 - Exchange **50 silver for 1 gold** on the home screen.
 
-Your collected currency, hero unlocks, hero levels, selected hero, chapter progress, and armory are saved in your current browser. Runs also save at room entry and after a cleared room's upgrade choice. Resume from the office. An unfinished fight restarts at its room checkpoint, while completed rooms and previously collected currency remain recorded. Starting a new run replaces the current run checkpoint.
+Your collected currency, hero unlocks, hero levels, selected hero, chapter progress, and armory (including weapon levels) are saved in your current browser. Runs also save at room entry and after a cleared room's upgrade choice. Resume from the office. An unfinished fight restarts at its room checkpoint, while completed rooms and previously collected currency remain recorded. Starting a new run replaces the current run checkpoint.
 
 ## License
 

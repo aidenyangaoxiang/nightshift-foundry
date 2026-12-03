@@ -167,6 +167,7 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 }
 .reveal-card[data-kind="monster"]{--reveal-accent:#e6a5ff;--reveal-glow:#6f3f77}
 .reveal-card[data-kind="weapon"]{--reveal-accent:#ffd485;--reveal-glow:#77522c}
+.reveal-card[data-kind="weapon-level"]{--reveal-accent:#ffbd7f;--reveal-glow:#77502d}
 .reveal-card[data-kind="hero"]{--reveal-accent:#8ceee5;--reveal-glow:#296a75}
 .reveal-card[data-kind="hero-level"]{--reveal-accent:#ffed99;--reveal-glow:#805b2e}
 .reveal-card[data-kind="map"]{--reveal-accent:#a9f09b;--reveal-glow:#3e7441}
@@ -298,12 +299,12 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
  55%{opacity:1;filter:brightness(1.4)}
  100%{opacity:1;transform:none;filter:drop-shadow(0 4px 0 #07191da0)}
 }
-@keyframes hero-level-rise{
+@keyframes level-card-rise{
  0%{opacity:0;transform:translateY(56px) scale(.88)}
  65%{opacity:1;transform:translateY(-7px) scale(1.025)}
  100%{opacity:1;transform:none}
 }
-@keyframes hero-level-power{
+@keyframes level-art-power{
  0%{opacity:0;transform:translateY(18px) scale(.85)}
  55%{opacity:1;transform:translateY(-4px) scale(1.1);filter:brightness(1.6) drop-shadow(0 0 12px #ffe18e)}
  100%{opacity:1;transform:none;filter:drop-shadow(0 4px 0 #07191da0)}
@@ -330,8 +331,8 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
  #revealDialog[open] .reveal-in .reveal-visual::after{animation:reveal-card-scan .74s .12s ease-out both}
  #revealDialog[open] .reveal-in[data-kind="hero"]{animation:hero-card-swoop .46s cubic-bezier(.18,.75,.26,1) both}
  #revealDialog[open] .reveal-in[data-kind="hero"] canvas{animation:hero-art-ignite .54s .075s ease-out both}
- #revealDialog[open] .reveal-in[data-kind="hero-level"]{animation:hero-level-rise .48s cubic-bezier(.18,.75,.26,1) both}
- #revealDialog[open] .reveal-in[data-kind="hero-level"] canvas{animation:hero-level-power .55s .08s ease-out both}
+ #revealDialog[open] .reveal-in:is([data-kind="hero-level"],[data-kind="weapon-level"]){animation:level-card-rise .48s cubic-bezier(.18,.75,.26,1) both}
+ #revealDialog[open] .reveal-in:is([data-kind="hero-level"],[data-kind="weapon-level"]) canvas{animation:level-art-power .55s .08s ease-out both}
  #revealDialog[open] .reveal-in[data-kind="map"]{animation:map-card-expand .46s cubic-bezier(.18,.75,.26,1) both}
  #revealDialog[open] .reveal-in[data-kind="map"] canvas{animation:map-art-sweep .6s .1s cubic-bezier(.18,.75,.26,1) both}
 }
@@ -342,6 +343,8 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 }
 .map-permit p{font-size:13px;color:#dfca9b;margin:0 0 9px}.map-permit .primary{background:#f1cf92;border-color:#f6dfab;color:#24190e;box-shadow:4px 4px #755a37}.map-permit .primary:disabled{box-shadow:none}
 .armory-stats{display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 0 0;color:#dbece4;font-size:12px}.armory-stats div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}.armory-stats dt{color:#9db2a9}.armory-stats dd{margin:0;font-variant-numeric:tabular-nums;font-weight:650}.armory-row .armory-stats small{display:inline;margin:0 0 0 3px;font-size:11px;font-weight:400}
+.armory-level{display:inline-block;margin-inline-start:8px;color:#ffce92;font:700 12px var(--mono);white-space:nowrap}
+.armory-row .armory-upgrade-preview{color:#e9c697;font-size:12px}
 .coin-feedback{position:fixed;z-index:12;top:18px;left:50%;transform:translateX(-50%);margin:0;max-width:calc(100% - 24px);width:max-content;padding:10px 14px;border:1px solid #be875d;border-left:4px solid #f2be81;background:#362820;color:#ffe0b5;box-shadow:0 6px 20px #0007;font-size:14px;pointer-events:none}
 </style>
 </head>
@@ -1390,8 +1393,16 @@ const HERO_LEVELS=[
  {hp:1,damage:.1,dash:.88,cost:16,icon:'»',effect:'冲刺冷却 −12%'},
  {hp:2,damage:.2,dash:.88,cost:24,icon:'✚',effect:'生命 +1，伤害再 +10%，背包 +1 格'}
 ];
+const WEAPON_LEVELS=[
+ {damage:1,delay:1},
+ {cost:5,damage:1.1,delay:1},
+ {cost:9,damage:1.2,delay:.96},
+ {cost:14,damage:1.3,delay:.92},
+ {cost:20,damage:1.4,delay:.88}
+];
 const heroLevel=(data,id)=>data.levels[id]??1;
-const blankProfile=()=>({kills:0,gold:0,silver:0,unlocked:[HEROES[0].id],selected:HEROES[0].id,cleared:0,mapPermits:[],mapClears:[],reactorClear:false,seenMonsters:[],weapons:[],loadout:[],levels:{[HEROES[0].id]:1}});
+const weaponLevel=(data,id)=>data.weaponLevels[id]??1;
+const blankProfile=()=>({kills:0,gold:0,silver:0,unlocked:[HEROES[0].id],selected:HEROES[0].id,cleared:0,mapPermits:[],mapClears:[],reactorClear:false,seenMonsters:[],weapons:[],loadout:[],levels:{[HEROES[0].id]:1},weaponLevels:{}});
 function readProfile(fallback){
  try{
   const data=JSON.parse(localStorage.getItem(PROFILE_KEY));
@@ -1400,10 +1411,14 @@ function readProfile(fallback){
   const unlocked=HEROES.filter(hero=>hero.cost===0||(Array.isArray(data.unlocked)&&data.unlocked.includes(hero.id))).map(hero=>hero.id);
   const levels=Object.fromEntries(unlocked.map(id=>[id,clamp(total(data.levels?.[id]),1,HERO_LEVELS.length)]));
   const weapons=Array.isArray(data.weapons)?[...new Set(data.weapons)].filter(id=>weaponById(id)):[];
+  const owned=ownedWeaponIds({weapons,unlocked});
+  const weaponLevels=Object.fromEntries(Object.entries(data.weaponLevels??{})
+   .filter(([id,level])=>owned.has(id)&&total(level)>1)
+   .map(([id,level])=>[id,Math.min(level,WEAPON_LEVELS.length)]));
   const loadout=Array.isArray(data.loadout)?[...new Set(data.loadout)].filter(id=>weaponById(id)).slice(0,MAX_BAG_SIZE):[];
   const seenMonsters=Array.isArray(data.seenMonsters)?[...new Set(data.seenMonsters)].filter(id=>id==='boss'||Object.hasOwn(ENEMY_TYPES,id)):[];
   const validMaps=tags=>Array.isArray(tags)?[...new Set(tags)].filter(tag=>themePosition(tag)>=0):[];
-  return {kills:total(data.kills),gold:total(data.gold),silver:total(data.silver),unlocked,levels,weapons,loadout,seenMonsters,
+  return {kills:total(data.kills),gold:total(data.gold),silver:total(data.silver),unlocked,levels,weapons,weaponLevels,loadout,seenMonsters,
    mapPermits:validMaps(data.mapPermits),mapClears:validMaps(data.mapClears),cleared:clamp(total(data.cleared),0,THEMES.length),reactorClear:data.reactorClear===true,selected:unlocked.includes(data.selected)?data.selected:unlocked[0]};
  }catch{return fallback;}
 }
@@ -1437,6 +1452,7 @@ $('heroDoor').onclick=()=>showCatalog('hero');
 function ownedWeaponIds(data){
  return new Set([...data.weapons,...HEROES.filter(hero=>data.unlocked.includes(hero.id)).map(hero=>weaponId(WEAPONS[hero.weaponIndex]))]);
 }
+function weaponDisplayName(weapon){return `${weapon.name} · ${weaponLevel(profile,weaponId(weapon))} 级`;}
 let coinFeedbackUntil=0;
 function insufficientGold(cost,balance){
  const message=`金币不足，还差 ${cost-balance} 金币。`;
@@ -1457,6 +1473,27 @@ function buyWeapon(id){
  if(message.startsWith('已收藏 '))queueUnlocks([{kind:'weapon',id}],$('shopTheme'));
  return message;
 }
+function weaponLevelBonus(level){
+ const {damage,delay}=WEAPON_LEVELS[level-1];
+ const damageBonus=`基础伤害 +${Math.round((damage-1)*100)}%`;
+ return delay===1?damageBonus:`${damageBonus} · 基础射击间隔 −${Math.round((1-delay)*100)}%`;
+}
+function upgradeWeapon(id){
+ const {message,level}=editProfile(data=>{
+  if(!ownedWeaponIds(data).has(id))return {message:'请先收藏这把武器。'};
+  const newLevel=weaponLevel(data,id)+1, next=WEAPON_LEVELS[newLevel-1];
+  if(!next)return {message:'这把武器已经满级。'};
+  if(data.gold<next.cost)return {message:insufficientGold(next.cost,data.gold)};
+  data.gold-=next.cost;data.weaponLevels[id]=newLevel;
+  return {level:newLevel,message:`${weaponById(id).name} 升至 ${newLevel} 级`};
+ });
+ updateBalance();renderArmory();
+ $('armoryFeedback').textContent=message;
+ const nextButton=$('upgrade-weapon-'+id);
+ const nextFocus=nextButton&&!nextButton.disabled?nextButton:$('shopTheme');
+ if(level)queueUnlocks([{kind:'weapon-level',id,level}],nextFocus);
+ else nextFocus.focus();
+}
 function renderArmory(){
  const owned=ownedWeaponIds(profile), select=$('shopTheme'), chosenGroup=select.value;
  select.innerHTML='<option value="base">通用武器</option>'+THEMES.map((theme,i)=>`<option value="${theme.tag}">${i+1}. ${theme.name}${!mapAvailable(profile,i)?' · 未解锁':''}</option>`).join('');
@@ -1466,11 +1503,21 @@ function renderArmory(){
  $('armoryCount').textContent=`${owned.size} / ${WEAPONS.length} 已收藏`;
  $('armoryList').innerHTML=weapons.map(w=>{
   const id=weaponId(w), acquired=owned.has(id), locked=w.theme&&!mapAvailable(profile,themePosition(w.theme)), cost=shopPrice(w);
-  return `<div class="armory-row ${acquired?'':'unowned'}"><canvas id="armory-icon-${id}" class="weapon-thumb" width="96" height="46" aria-hidden="true"></canvas><div><strong>${w.name}</strong><small>${w.desc}</small><dl class="armory-stats" aria-label="基础属性"><div><dt>类型</dt><dd>${WEAPON_TYPES[w.kind]}</dd></div>${weaponStatsMarkup(w)}</dl></div><button type="button" class="quiet" id="buy-${id}" ${acquired||locked?'disabled':''}>${acquired?'已收藏':locked?'地图未解锁':`购买 · ${cost} 金币`}</button></div>`;
+  const level=weaponLevel(profile,id), next=WEAPON_LEVELS[level];
+  const levelLabel=acquired?`<span class="armory-level">${level} / ${WEAPON_LEVELS.length} 级</span>`:'';
+  const preview=acquired&&next?`<small class="armory-upgrade-preview">升至 ${level+1} 级 · ${weaponLevelBonus(level+1)}</small>`:'';
+  const action=acquired
+   ?`<button type="button" class="quiet" id="upgrade-weapon-${id}" ${next?'':'disabled'}>${next?`升级 · ${next.cost} 金币`:'已满级'}</button>`
+   :`<button type="button" class="quiet" id="buy-${id}" ${locked?'disabled':''}>${locked?'地图未解锁':`购买 · ${cost} 金币`}</button>`;
+  return `<div class="armory-row ${acquired?'':'unowned'}"><canvas id="armory-icon-${id}" class="weapon-thumb" width="96" height="46" aria-hidden="true"></canvas><div><strong>${w.name}${levelLabel}</strong><small>${w.desc}</small><dl class="armory-stats" aria-label="武器属性"><div><dt>类型</dt><dd>${WEAPON_TYPES[w.kind]}</dd></div>${weaponStatsMarkup(w)}</dl>${preview}</div>${action}</div>`;
  }).join('');
  for(const weapon of weapons){
   const id=weaponId(weapon);
   drawWeaponThumbnail($('armory-icon-'+id),weapon);
+  if(owned.has(id)){
+   $('upgrade-weapon-'+id).onclick=()=>upgradeWeapon(id);
+   continue;
+  }
   $('buy-'+id).onclick=()=>{
    const message=buyWeapon(id);updateBalance();renderArmory();
    $('armoryFeedback').textContent=message;
@@ -1661,6 +1708,7 @@ function updateCheckpointControl(){
 function resumeRun(){
  const state=loadCheckpoint();
  if(!state)return;
+ profile=readProfile(profile);
  activeTheme=THEMES[themePosition(state.tag)];rooms=activeTheme.rooms;
  player=newPlayer(HEROES.find(hero=>hero.id===state.hero));
  for(const key of SAVED_NUMBERS)if(Number.isFinite(state.stats[key]))player[key]=state.stats[key];
@@ -1856,7 +1904,7 @@ function updateHUD(){
  const routeRow=(entry,i,number)=>`<div class="level ${i===room?'active':i<room?'done':''}"><b>${number}</b><span>${entry.name}</span></div>`;
  $('route').innerHTML=rooms.length?`${routeRow(dock,-1,'IN')}<div class="chapter-label">${themePosition(activeTheme.tag)+1}. ${activeTheme.name}</div>${rooms.map((entry,i)=>routeRow(entry,i,'0'+(i+1))).join('')}${isFinalTheme(activeTheme)?routeRow(core,ROOM_COUNT,'RX'):''}`:'<p class="weapon-desc">选择已解锁地图后显示检修路线。</p>';
  $('locationName').textContent=room>=0&&room<ROOM_COUNT?map.chapterName:room===ROOM_COUNT?core.name:'检修任务';
- $('weaponName').textContent=player.weapon.name;
+ $('weaponName').textContent=weaponDisplayName(player.weapon);
  $('weaponDesc').textContent=player.weapon.desc;
  renderWeaponStats(player);
  const equipped=new Map();
@@ -1957,7 +2005,9 @@ function queueRoom(index){
  const defaults=[...new Set(index===0&&profile.loadout.length?[...profile.loadout,...current]:current)].filter(id=>owned.has(id)).slice(0,bagSize(player.level));
  $('menu').className='menu compact';
  const target=index===ROOM_COUNT?core:rooms[index];
- $('menu').innerHTML=`<div class="kicker">MISSION LOADOUT</div><h2>配置本关武器</h2><p>${target.name} · 一号位必选，开局默认装备。本英雄最多可携带 ${bagSize(player.level)} 把。</p><div class="loadout-grid">${Array.from({length:bagSize(player.level)},(_,i)=>`<label for="weaponSlot${i}">武器位 ${i+1}<canvas id="loadout-icon-${i}" class="weapon-thumb" width="96" height="46" aria-hidden="true"></canvas><select id="weaponSlot${i}" class="loadout-select">${i?'<option value="">留空</option>':''}${WEAPONS.filter(w=>owned.has(weaponId(w))).map(w=>`<option value="${weaponId(w)}">${w.name}</option>`).join('')}</select></label>`).join('')}</div><p id="loadoutStatus" class="loadout-status" aria-live="polite"></p><button class="primary" id="confirmLoadout">带上武器出发</button><button class="quiet loadout-back" id="cancelLoadout">返回当前房间</button>`;
+ const weaponOptions=WEAPONS.filter(w=>owned.has(weaponId(w)))
+  .map(w=>`<option value="${weaponId(w)}">${weaponDisplayName(w)}</option>`).join('');
+ $('menu').innerHTML=`<div class="kicker">MISSION LOADOUT</div><h2>配置本关武器</h2><p>${target.name} · 一号位必选，开局默认装备。本英雄最多可携带 ${bagSize(player.level)} 把。</p><div class="loadout-grid">${Array.from({length:bagSize(player.level)},(_,i)=>`<label for="weaponSlot${i}">武器位 ${i+1}<canvas id="loadout-icon-${i}" class="weapon-thumb" width="96" height="46" aria-hidden="true"></canvas><select id="weaponSlot${i}" class="loadout-select">${i?'<option value="">留空</option>':''}${weaponOptions}</select></label>`).join('')}</div><p id="loadoutStatus" class="loadout-status" aria-live="polite"></p><button class="primary" id="confirmLoadout">带上武器出发</button><button class="quiet loadout-back" id="cancelLoadout">返回当前房间</button>`;
  for(let i=0;i<bagSize(player.level);i++){
   const slot=$('weaponSlot'+i);
   slot.value=defaults[i]??'';
@@ -2107,7 +2157,7 @@ function showBag(){
  $('menu').className='menu compact';
  $('menu').innerHTML=`<div class="kicker">WEAPON INVENTORY</div><h2>维修背包</h2><p>${player.bag.length} / ${bagSize(player.level)} 格 · 选中武器即可装备。按 B 或 Esc 返回战斗。</p><div class="cards bag-grid">${Array.from({length:bagSize(player.level)},(_,i)=>{
   const weapon=player.bag[i],selected=i===player.equipped;
-  return `<button class="card ${selected?'selected':''}" data-slot="${i}" ${weapon?'':'disabled'}><b>[${i+1}] ${selected?'使用中':''}</b><strong>${weapon?.name??'空槽位'}</strong>${weapon?`<small>${weapon.desc}</small>`:''}</button>`;
+  return `<button class="card ${selected?'selected':''}" data-slot="${i}" ${weapon?'':'disabled'}><b>[${i+1}] ${selected?'使用中':''}</b><strong>${weapon?weaponDisplayName(weapon):'空槽位'}</strong>${weapon?`<small>${weapon.desc}</small>`:''}</button>`;
  }).join('')}</div>`;
  $('menu').querySelectorAll('[data-slot]').forEach(button=>button.onclick=()=>{useSlot(Number(button.dataset.slot));showBag();});
  $('shade').hidden=false;
@@ -2266,10 +2316,13 @@ function bullet(x,y,a,speed,values){
  bullets.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:2,ttl:1.6,hit:new Set(),...values});
 }
 const PELLET_ANGLES={scatter:[-.28,-.14,0,.14,.28],ice:[-.085,.085]};
-const shotDelay=p=>p.weapon.rate*p.fireMult;
-const shotDamage=p=>p.weapon.damage*p.damage;
+const weaponTuning=w=>WEAPON_LEVELS[weaponLevel(profile,weaponId(w))-1];
+const weaponDamage=w=>w.damage*weaponTuning(w).damage;
+const weaponDelay=w=>w.rate*weaponTuning(w).delay;
+const shotDelay=p=>weaponDelay(p.weapon)*p.fireMult;
+const shotDamage=p=>weaponDamage(p.weapon)*p.damage;
 const WEAPON_TYPES={pulse:'单发',scatter:'散弹',bounce:'反弹',rail:'穿透',smg:'速射',blast:'爆炸',ice:'减速',arc:'连锁电弧',saw:'飞轮'};
-function weaponStatsMarkup(weapon,damage=weapon.damage,delay=weapon.rate){
+function weaponStatsMarkup(weapon,damage=weaponDamage(weapon),delay=weaponDelay(weapon)){
  const format=n=>String(Number(n.toFixed(2)));
  const pellets=PELLET_ANGLES[weapon.kind]?.length??1;
  const impact=weapon.kind==='blast'
@@ -2284,12 +2337,13 @@ function renderWeaponStats(p){
 }
 function shoot(){
  const p=player, w=p.weapon, a=p.angle, x=p.x+Math.cos(a)*15, y=p.y+Math.sin(a)*15;
+ const damage=shotDamage(p);
  p.shot=shotDelay(p);p.flash=.08;shots++;
  const loot={paid:false};
  const spread=PELLET_ANGLES[w.kind]??[w.kind==='smg'?rand(-.09,.09):0];
  for(const offset of spread){
   bullet(p.x,p.y,a+offset,w.speed*(w.kind==='scatter'?rand(.88,1.1):1),{
-   damage:shotDamage(p),color:w.color,kind:w.kind,loot,
+   damage,color:w.color,kind:w.kind,loot,
    bounce:w.kind==='bounce'?3:w.kind==='saw'?1:0,pierce:w.kind==='rail'?4:w.kind==='saw'?2:0,
    r:w.kind==='saw'?5:w.kind==='blast'?4:2,ttl:w.kind==='scatter'?.43:w.kind==='ice'?.72:w.kind==='blast'?.92:1.65
   });
@@ -3304,7 +3358,7 @@ function drawOffice(canvas){
  block('#88b1a5',297,193,4,2);block('#88b1a5',336,193,4,2);
 }
 const revealQueue=[];
-const REVEAL_LABELS={monster:'首次遭遇',weapon:'新武器入库',hero:'英雄已解锁','hero-level':'英雄升级',map:'新地图已解锁'};
+const REVEAL_LABELS={monster:'首次遭遇',weapon:'新武器入库','weapon-level':'武器升级',hero:'英雄已解锁','hero-level':'英雄升级',map:'新地图已解锁'};
 const MAP_BRIEFINGS={
  DEPOT:'事故发生前，这里是夜班领取工具和交接工单的第一站。现在，自动清障指令把所有来访者都识别成了废料。',
  COOLANT:'事故发生后，回路还在满负荷抽送冷媒。结霜的管线和失控泵组封住了通往锻造线的路。',
@@ -3345,8 +3399,9 @@ function unlockDetails({kind,id,level}){
   const home=THEMES.find(theme=>theme.roster.includes(id));
   return {title:monsterName(id),where:home?.name??core.name,description:MONSTER_ROLES[behaviorOf({type:id})]};
  }
- if(kind==='weapon'){
+ if(kind==='weapon'||kind==='weapon-level'){
   const weapon=weaponById(id);
+  if(kind==='weapon-level')return {title:weapon.name,where:`等级 ${level-1} → ${level}`,description:weaponLevelBonus(level)};
   const where=THEMES[themePosition(weapon.theme)]?.name??'通用武器';
   return {title:weapon.name,where,description:weapon.desc};
  }
@@ -3370,7 +3425,7 @@ function drawUnlockArt({kind,id}){
  let ratio=3;
  if(kind==='monster'){
   sample.width=64;sample.height=56;drawMonsterIcon(sample,id);ratio=2.9;
- }else if(kind==='weapon'){
+ }else if(kind==='weapon'||kind==='weapon-level'){
   sample.width=96;sample.height=46;drawWeaponThumbnail(sample,weaponById(id));ratio=3;
  }else if(kind==='hero'||kind==='hero-level'){
   drawHeroPortrait(sample,HEROES.find(hero=>hero.id===id));ratio=2.65;
@@ -3402,7 +3457,7 @@ function renderUnlock(){
  void card.offsetWidth;
  card.classList.add('reveal-in');
  if(entry.kind==='hero'||entry.kind==='map')tone(170,.2,'triangle',.055,620);
- if(entry.kind==='hero-level')tone(300,.28,'triangle',.058,960);
+ if(entry.kind==='hero-level'||entry.kind==='weapon-level')tone(300,.28,'triangle',.058,960);
  tone(510,.16,'triangle',.09,840);
  $('revealNext').focus();
 }
