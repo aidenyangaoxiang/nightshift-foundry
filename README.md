@@ -1,6 +1,6 @@
 # Nightshift Foundry
 
-An original pixel-art, top-down roguelite shooter. Take control of a night-shift repair robot, fight through two themed chapters, and shut down the central reactor.
+An original pixel-art, top-down roguelite shooter. Take control of a repair robot, unlock themed chapters, and work your way to the central reactor.
 
 ![Nightshift Foundry cover art showing a repair robot facing a giant reactor arm](docs/cover.png)
 
@@ -20,7 +20,7 @@ An original pixel-art, top-down roguelite shooter. Take control of a night-shift
 
 ## Chapters and combat
 
-Choose your first theme or let the game pick it. Each run takes you through **two chapters of three combat rooms each**. The second chapter is randomly chosen from the remaining themes. Clear all six rooms to reach the central reactor boss.
+Start in **Maintenance Depot**. Each mission covers three combat rooms within a single themed chapter. Clear all three rooms to return home and unlock the next chapter in the campaign. You can replay any unlocked chapter from home. The final chapter leads to the central reactor boss.
 
 There are **21 chapter themes and 63 combat rooms**. Each chapter has its own enemy roster, and its three rooms vary the cover and terrain layout. Enemy types and spawn positions are rerolled within the chapter's roster.
 
@@ -30,9 +30,13 @@ There are **21 chapter themes and 63 combat rooms**. Each chapter has its own en
 | Orbital Observatory | Docking Bay, Star Chart Corridor, Ion Observatory | Stardust Eyes, Void Tendrils |
 | Maintenance Depot | Service Apron, Spare Parts Store, Automated Maintenance Hall | Wrench Droids, Heavy Tread Units |
 
-The six rooms have **10, 15, 20, 25, 30, and 35 enemies** respectively, split into waves. Later rooms have tougher, faster enemies and more elite variants. After each room, choose one of three upgrades for the current run. Gift drops can provide repairs, extra health, a shield, or a weapon.
+Enemies attack in waves. The first chapter has 10, 15, and 20 enemies in its three rooms. Enemy counts also increase later in the campaign. Later rooms have tougher, faster enemies and more elite variants. After each combat room, choose one of three upgrades for the current mission. Gift drops can provide repairs, extra health, a shield, or a weapon.
 
-The four-slot backpack stores weapons for the current run. A pickup immediately equips the new weapon. If your backpack is full, the weapon you were holding stays on the floor as a pickup.
+### Weapons and loadouts
+
+The armory keeps weapons permanently after you pick them up in a mission or buy them with gold at home. Each of the 21 chapters has a signature weapon. Unlocking a chapter also opens its weapon in the shop. Unlocking a hero adds that hero’s starting weapon to your armory.
+
+Before entering each combat room, pick up to four weapons from your armory. During combat, use the backpack or keys 1–4 to switch between them.
 
 ### Terrain hazards
 
@@ -55,7 +59,7 @@ At level 5, the cumulative bonuses are **+2 maximum HP, +20% weapon damage, and 
 - A successful shot drops **1 silver**. Move close to collect it before leaving the room.
 - Exchange **50 silver for 1 gold** on the home screen.
 
-Your collected currency, hero unlocks, hero levels, and selected hero are saved in your current browser.
+Your collected currency, hero unlocks, hero levels, selected hero, chapter progress, and armory are saved in your current browser.
 
 ## License
 
