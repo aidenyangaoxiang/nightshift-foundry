@@ -16,23 +16,29 @@ An original pixel-art, top-down roguelite shooter. Take control of a repair robo
 | Pick up items, open containers, and enter doors | E |
 | Open or close the backpack | B |
 | Switch weapons | 1–6 |
-| Pause | Esc |
+| Pause, then save and return to the office | Esc |
 
 ## Chapters and combat
 
-Start in **Maintenance Depot**. Each mission covers three combat rooms within a single themed chapter. Clear all three rooms to return home and unlock the next chapter for free. You can replay any unlocked chapter from home. The final chapter leads to the central reactor boss.
+Start in **Maintenance Depot**. Clear all combat rooms in a chapter to unlock the next one for free. You can replay any unlocked chapter from the office. The final chapter leads to the central reactor boss.
 
 You can buy access to any locked chapter directly from the map selection screen. The second chapter costs 88 gold, and the price increases by 12 gold at each subsequent campaign position. The chapter clear count only reflects completed missions. The same illustrated map dossier appears when you first unlock a chapter through a clear or a purchase.
 
-There are **21 chapter themes and 63 combat rooms**. Each chapter has its own enemy roster, and its three rooms vary the cover and terrain layout. Enemy types and spawn positions are rerolled within the chapter's roster.
+There are **21 chapter themes and 84 combat rooms**, plus the central reactor arena. Chapters get longer as you progress. Rooms within a chapter use different cover and terrain layouts, and normal enemy types and spawn positions are rerolled within the chapter's roster.
 
-| Chapter | Combat rooms | Example enemies |
+| Chapters | Combat rooms per chapter | Waves per room |
+| --- | ---: | --- |
+| 1–7 | 3 | 2, 2, 3 |
+| 8–14 | 4 | 2, 3, 3, 4 |
+| 15–21 | 5 | 3, 3, 4, 4, 5 |
+
+| Chapter | Example combat rooms | Example enemies |
 | --- | --- | --- |
 | Abandoned Metro | Sealed Platform, Rat Tunnel, Track Control Room | Tunnel Rats, Iron-Shell Roaches |
 | Orbital Observatory | Docking Bay, Star Chart Corridor, Ion Observatory | Stardust Eyes, Void Tendrils |
 | Maintenance Depot | Service Apron, Spare Parts Store, Automated Maintenance Hall | Wrench Droids, Heavy Tread Units |
 
-Enemies attack in waves. The first chapter has 10, 15, and 20 enemies in its three rooms. Enemy counts also increase later in the campaign. Later rooms have tougher, faster enemies and more elite variants. After each combat room, choose one of three upgrades for the current mission. Gift drops can provide repairs, extra health, a shield, or a weapon.
+The first chapter has 10, 15, and 20 enemies in its three rooms. Later chapters and rooms bring larger groups and more elite variants. Each chapter has a miniboss partway through and a major boss in the final wave. Watch for attack warnings and use the bestiary to learn each enemy's movement and attacks. After each combat room, choose one of three upgrades for the current mission. Gift drops can provide repairs, extra health, a shield, or a weapon.
 
 ### Weapons and loadouts
 
@@ -76,7 +82,7 @@ At level 5, the cumulative bonuses are **+2 maximum HP, +20% weapon damage, and 
 - A successful shot drops **1 silver**. Move close to collect it before leaving the room.
 - Exchange **50 silver for 1 gold** on the home screen.
 
-Your collected currency, hero unlocks, hero levels, selected hero, chapter progress, and armory (including weapon levels) are saved in your current browser. Runs also save at room entry and after a cleared room's upgrade choice. Resume from the office. An unfinished fight restarts at its room checkpoint, while completed rooms and previously collected currency remain recorded. Starting a new run replaces the current run checkpoint.
+Your collected currency, hero unlocks, hero levels, selected hero, chapter progress, and armory (including weapon levels) are saved in your current browser. During a run, press Esc and choose **Save and return to the office**. Use **Resume shift** in the office to continue the same room and wave with your health, enemies, and gear intact. The game also autosaves during play and when the page closes or goes into the background. Previous-version run saves still open at their recorded room checkpoint. Starting a new run replaces the current run save.
 
 ## License
 

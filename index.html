@@ -345,6 +345,9 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 .armory-stats{display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 0 0;color:#dbece4;font-size:12px}.armory-stats div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}.armory-stats dt{color:#9db2a9}.armory-stats dd{margin:0;font-variant-numeric:tabular-nums;font-weight:650}.armory-row .armory-stats small{display:inline;margin:0 0 0 3px;font-size:11px;font-weight:400}
 .armory-level{display:inline-block;margin-inline-start:8px;color:#ffce92;font:700 12px var(--mono);white-space:nowrap}
 .armory-row .armory-upgrade-preview{color:#e9c697;font-size:12px}
+.office-save{justify-content:space-between;margin:0 0 14px;padding:9px 12px;border:1px solid #4a7765;background:#192d26}
+.office-save button{margin:0;min-height:40px;color:#eefbf2;border-color:#9fe7ab;background:#295039}
+.office-save button:hover,.office-save button:focus-visible{color:#122a1c;background:#a8edab}
 .coin-feedback{position:fixed;z-index:12;top:18px;left:50%;transform:translateX(-50%);margin:0;max-width:calc(100% - 24px);width:max-content;padding:10px 14px;border:1px solid #be875d;border-left:4px solid #f2be81;background:#362820;color:#ffe0b5;box-shadow:0 6px 20px #0007;font-size:14px;pointer-events:none}
 </style>
 </head>
@@ -354,13 +357,13 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 <main class="home" id="homeScreen">
 <section id="officeView" class="office-view" aria-labelledby="officeTitle">
 <h1 id="officeTitle">维修员办公室</h1>
+<div id="officeSave" class="office-save" hidden><span id="checkpointText"></span><button class="quiet" type="button" id="resumeRun">继续本局</button></div>
 <div class="office-room"><canvas id="officeCanvas" width="640" height="392" aria-hidden="true"></canvas>
 <button type="button" class="office-door door-north" id="monsterDoor"><b>怪物图鉴</b></button>
 <button type="button" class="office-door door-west" id="heroDoor"><b>英雄图鉴</b></button>
 <button type="button" class="office-door door-south" id="armoryDoor"><b>永久武器库</b></button>
 <button type="button" class="office-door door-east" id="start"><b>进入挑战</b></button>
 </div>
-<div id="officeSave" class="office-save" hidden><span id="checkpointText"></span><button class="quiet" type="button" id="resumeRun">继续本局</button></div>
 </section>
 <section id="armoryView" hidden><div class="catalog-head"><h1>永久武器库</h1><span id="armoryCount"></span></div><div class="armory"><label for="shopTheme">选择武器来源</label><select id="shopTheme"></select><div id="armoryList" class="armory-list"></div><p id="armoryFeedback" aria-live="polite"></p></div></section>
 <section id="monsterView" hidden><div class="catalog-head"><h1>怪物图鉴</h1></div><div class="bestiary-tools"><label for="bestiaryTheme">按主题查找</label><select id="bestiaryTheme"></select><span id="bestiaryCount"></span></div><div id="bestiaryGrid" class="bestiary-groups"></div></section>
@@ -430,7 +433,7 @@ const MODULES = [
  {name:'分流弹仓',desc:'每第五次射击追加两枚辅弹。',once:true,apply:p=>p.split=true},
  {name:'余震模块',desc:'受伤时释放冲击波，击退附近守卫。',once:true,apply:p=>p.shock=true}
 ];
-const ROOM_COUNT = 3, MAX_BAG_SIZE = 6;
+const MAX_BAG_SIZE = 6;
 const bagSize=level=>level>=5?6:level>=3?5:4;
 const ENEMY_TYPES = {
  runner:{name:'追猎机',hp:40,r:10,color:'#ff8b79'},
@@ -629,136 +632,139 @@ const FAUNA_STATS={
 };
 
 // Each chapter has its own species. The behavior field selects its movement and attack pattern.
+const faunaForms=Object.create(null);
 const THEME_FAUNA=Object.fromEntries(Object.entries({
  METRO:[
-  ['rat','隧道鼠怪','runner','rat','#b6a087',{hp:34,speed:101}],
-  ['roach','铁壳蟑螂怪','guard','roach','#d09c53',{hp:61,r:13}],
-  ['bat','回声蝠怪','drone','bat','#ad8bdd',{double:.14}],
-  ['sludge','污泥团怪','bomber','slug','#8cc283',{blast:73}]
+  ['rat','隧道鼠怪','runner','rat','#b6a087',{hp:34,speed:101,attack:'pounce',dossier:'低伏后沿预警线扑咬，横向闪开。'}],
+  ['roach','铁壳蟑螂怪','guard','roach','#d09c53',{hp:61,r:13,attack:'swipe',dossier:'正面甲壳会减免子弹伤害，近身时挥钳横扫。'}],
+  ['bat','回声蝠怪','drone','bat','#ad8bdd',{double:.14,attack:'echo',dossier:'绕行后发射两道有间隙的回声弹。'}],
+  ['sludge','污泥团怪','bomber','slug','#8cc283',{blast:73,dossier:'拖着污泥追击，停下预警后自爆。'}]
  ],
  ORBIT:[
-  ['eye','星尘浮眼','drone','orb','#bcbaff',{double:.17}],
-  ['tendrils','虚空触须','turret','tentacle','#d6a3ff',{fan:.30}],
-  ['shard','碎星甲虫','charger','shard','#b6e9ff',{chargeSpeed:343}],
-  ['jelly','引力水母','medic','jelly','#89e3ea']
+  ['eye','星尘浮眼','drone','watch','#bcbaff',{double:.17,attack:'beam',dossier:'漂浮转向，沿细直线预警后放出短促光束。'}],
+  ['tendrils','虚空触须','turret','tentacle','#d6a3ff',{fan:.30,attack:'ring',dossier:'原地蓄力，向周围放出多颗留有间隙的慢弹。'}],
+  ['shard','碎星甲虫','charger','shard','#b6e9ff',{chargeSpeed:343,dossier:'沿直线高速突进，撞上掩体便停下。'}],
+  ['jelly','引力水母','medic','jelly','#89e3ea',{attack:'ring',dossier:'优先修复附近同伴，闲时向四周放出慢弹。'}]
  ],
  DEPOT:[
-  ['wrench','扳手机兵','runner','robot','#9af4b0',{speed:80}],
-  ['treads','履带重载机','guard','tracks','#d5be82'],
-  ['welder','焊枪炮座','turret','turret','#ffac78',{fan:.26}],
-  ['service','巡修蜂机','medic','drone','#91e5f0']
+  ['wrench','扳手机兵','runner','wrench','#9af4b0',{speed:80,attack:'swipe',dossier:'贴身追赶，显示扇面后挥出扳手。'}],
+  ['treads','履带重载机','guard','tracks','#d5be82',{dossier:'以宽履带逼近，正面装甲会减免子弹伤害。'}],
+  ['welder','焊枪炮座','turret','turret','#ffac78',{fan:.26,attack:'spread',dossier:'固定炮座，标出三条弹道后发射。'}],
+  ['service','巡修蜂机','medic','drone','#91e5f0',{attack:'aimed',dossier:'优先修理队友，无法修理时预警单发。'}]
  ],
  COOLANT:[
-  ['floater','冷凝浮标','drone','drone','#89dfef',{double:.11}],
-  ['valve','过压阀机','bomber','orb','#afccf5',{blast:66}],
-  ['pump','泵壳护卫','guard','tracks','#74adca'],
-  ['sprayer','冷媒喷射机','gunner','robot','#a0e8db']
+  ['floater','冷凝浮标','drone','barrel','#89dfef',{double:.11,attack:'cross',dossier:'绕行并标出四道直角冷凝弹的轨迹。'}],
+  ['valve','过压阀机','bomber','canister','#afccf5',{blast:66,dossier:'靠近后锁住阀门，圆形范围预警结束时爆开。'}],
+  ['pump','泵壳护卫','guard','tracks','#74adca',{attack:'shock',dossier:'耐弹泵壳正面朝前，贴近时预警并发出圆形冲击。'}],
+  ['sprayer','冷媒喷射机','gunner','robot','#a0e8db',{attack:'wide',dossier:'边退边对准玩家，蓄力后喷出五向冷媒。'}]
  ],
  FOUNDRY:[
-  ['hammer','坠锤冲压机','charger','tracks','#f2aa75',{chargeSpeed:326}],
-  ['cask','熔渣罐怪','bomber','slug','#f8bb7b',{blast:73}],
-  ['plate','炉门铠卫','guard','mask','#f49c86'],
-  ['claw','赤钳搬运机','runner','robot','#ffd394',{speed:86}]
+  ['hammer','坠锤冲压机','charger','maul','#f2aa75',{chargeSpeed:326,dossier:'对准玩家铺出冲锋预警线，蓄力后沿线移动。'}],
+  ['cask','熔渣罐怪','bomber','barrel','#f8bb7b',{blast:73,dossier:'接近后原地升压，预警范围内爆炸。'}],
+  ['plate','炉门铠卫','guard','facade','#f49c86',{attack:'swipe',dossier:'厚门板减免正面弹伤，靠近时沿扇形焊口扫击。'}],
+  ['claw','赤钳搬运机','runner','wrench','#ffd394',{speed:86,attack:'pounce',dossier:'短暂抬钳后向前扑击，路线会提前标出。'}]
  ],
  ASSEMBLY:[
-  ['joint','关节拼装犬','runner','reptile','#c4a5ee',{speed:92}],
-  ['arm','六轴焊臂机','turret','turret','#b4a3f7',{fan:.21}],
-  ['patch','面板拼补机','medic','robot','#83e8cf'],
-  ['scanner','缺陷扫描眼','drone','orb','#efaddc',{double:.13}]
+  ['joint','关节拼装犬','runner','hound','#c4a5ee',{speed:92,attack:'pounce',dossier:'平时四脚追赶，预警一条短线后扑击。'}],
+  ['arm','六轴焊臂机','turret','welder','#b4a3f7',{fan:.21,attack:'beam',dossier:'原地锁定一条狭窄焊接线，掩体能截断光束。'}],
+  ['patch','面板拼补机','medic','robot','#83e8cf',{attack:'aimed',dossier:'优先补齐受伤队友的面板，其余时间射出单发铆钉。'}],
+  ['scanner','缺陷扫描眼','drone','watch','#efaddc',{double:.13,attack:'bank',dossier:'贴着边绕行，发射碰墙后会折返一次的扫描弹。'}]
  ],
  COMPACTOR:[
-  ['ball','碎料滚团','bomber','orb','#deaa77',{blast:72}],
-  ['scrap','废钢拾荒机','runner','robot','#e4bd72',{speed:84}],
-  ['press','废铁冲床','charger','tracks','#f79e76',{chargeSpeed:318}],
-  ['shell','压缩壳卫','guard','shard','#c5b1a8']
+  ['ball','碎料滚团','bomber','shard','#deaa77',{blast:72,dossier:'翻滚追近后停止，等周围的爆炸预警结束。'}],
+  ['scrap','废钢拾荒机','runner','facade','#e4bd72',{speed:84,attack:'swipe',dossier:'用废铁拼成的两片手臂横扫近距离扇面。'}],
+  ['press','废铁冲床','charger','maul','#f79e76',{chargeSpeed:318,dossier:'沿红色预警带冲向玩家，撞墙会提前停止。'}],
+  ['shell','压缩壳卫','guard','shellback','#c5b1a8',{attack:'shock',dossier:'正面外壳减伤，靠近时先展示圆形冲击范围。'}]
  ],
  SWITCHGEAR:[
-  ['terminal','跳火端子台','turret','turret','#a0cfff',{fan:.29}],
-  ['coil','飞弧线圈机','drone','orb','#77dceb',{double:.18}],
-  ['fuse','熔断小车','bomber','tracks','#f4cf8e',{blast:68}],
-  ['relay','复电继电机','medic','robot','#a4e3ba']
+  ['terminal','跳火端子台','turret','welder','#a0cfff',{fan:.29,attack:'cross',dossier:'四条互成直角的预警线随后会发射电弹。'}],
+  ['coil','飞弧线圈机','drone','watch','#77dceb',{double:.18,attack:'bank',dossier:'绕行时抛出一枚可反弹一次的电弧弹。'}],
+  ['fuse','熔断小车','bomber','tracks','#f4cf8e',{blast:68,dossier:'一路追近，停下时周围的预警圆会引导爆炸。'}],
+  ['relay','复电继电机','medic','robot','#a4e3ba',{attack:'echo',dossier:'先修复附近同伴，没有受损队友时发射双弹。'}]
  ],
  CONVEYOR:[
-  ['roller','暴走滚筒机','runner','tracks','#dec48a',{speed:95}],
-  ['sorter','分拣抛料机','gunner','robot','#f2ca75'],
-  ['package','跳箱拆包怪','bomber','roach','#c9a56f',{blast:67}],
-  ['crane','吊轨巡检机','drone','drone','#aebc8c',{double:.12}]
+  ['roller','暴走滚筒机','runner','barrel','#dec48a',{speed:95,attack:'pounce',dossier:'高速靠近，再沿短预警带滚撞。'}],
+  ['sorter','分拣抛料机','gunner','crane','#f2ca75',{attack:'wide',dossier:'五条分拣弹道呈扇形排开，预警时可找空隙。'}],
+  ['package','跳箱拆包怪','bomber','canister','#c9a56f',{blast:67,dossier:'跳近后拆开包壳，预警一轮后炸裂。'}],
+  ['crane','吊轨巡检机','drone','crane','#aebc8c',{double:.12,attack:'echo',dossier:'绕行并从左右发射双弹。'}]
  ],
  FILTER:[
-  ['leak','酸罐泄压怪','bomber','slug','#a8ca77',{blast:74}],
-  ['sieve','筛网补漏机','medic','robot','#bad58a'],
-  ['midge','雾栖蚊怪','drone','bat','#cac178',{double:.14}],
-  ['scrubber','管壁清刷机','runner','roach','#92ce9e',{speed:90}]
+  ['leak','酸罐泄压怪','bomber','canister','#a8ca77',{blast:74,dossier:'追近后压力上升，预警圈到达时炸开。'}],
+  ['sieve','筛网补漏机','medic','drone','#bad58a',{attack:'spread',dossier:'为附近队友补漏，没目标时发射三向弹。'}],
+  ['midge','雾栖蚊怪','drone','wing','#cac178',{double:.14,attack:'cross',dossier:'绕行后把弹丸投向四个直角方向。'}],
+  ['scrubber','管壁清刷机','runner','roach','#92ce9e',{speed:90,attack:'swipe',dossier:'贴地靠近，刷臂会横扫面前扇区。'}]
  ],
  HANGAR:[
-  ['carapace','机库壁垒','guard','tracks','#9eacd8'],
-  ['wing','折翼截击机','drone','drone','#7bbfeb',{double:.18}],
-  ['rack','挂架防空炮','turret','turret','#b7bcf0',{fan:.27}],
-  ['tow','牵引冲车','charger','robot','#c6dbc5',{chargeSpeed:330}]
+  ['carapace','机库壁垒','guard','shellback','#9eacd8',{attack:'shock',dossier:'用正面壁板防弹，附近目标会触发预警冲击圈。'}],
+  ['wing','折翼截击机','drone','wing','#7bbfeb',{double:.18,attack:'wide',dossier:'横移盘旋，随后向正前打出五向弹。'}],
+  ['rack','挂架防空炮','turret','welder','#b7bcf0',{fan:.27,attack:'spread',dossier:'防空架提前画出三道预警线，随后开火。'}],
+  ['tow','牵引冲车','charger','maul','#c6dbc5',{chargeSpeed:330,dossier:'蓄力后拉直牵引杆突进，撞到障碍即停止。'}]
  ],
  CRYSTAL:[
-  ['spire','共振晶簇','turret','shard','#dcafe8',{fan:.32}],
-  ['glass','玻晶碎刺兽','charger','reptile','#e3b2f2',{chargeSpeed:327}],
-  ['plate','晶板盾兽','guard','shard','#b49cdd'],
-  ['mote','缀晶微灵','medic','orb','#c3afea']
+  ['spire','共振晶簇','turret','crystalFan','#dcafe8',{fan:.32,attack:'ring',dossier:'从晶簇中向各个方向放出有间隙的碎弹。'}],
+  ['glass','玻晶碎刺兽','charger','reptile','#e3b2f2',{chargeSpeed:327,dossier:'背刺竖起后沿预警线冲撞。'}],
+  ['plate','晶板盾兽','guard','shellback','#b49cdd',{attack:'swipe',dossier:'正面硬晶板减免弹伤，近身时发出扇形斩击。'}],
+  ['mote','缀晶微灵','medic','watch','#c3afea',{attack:'bank',dossier:'优先修补同伴，空闲时发射一次折返的晶弹。'}]
  ],
  JUNGLE:[
-  ['vine','缠棘投手','turret','bloom','#aed575',{fan:.28}],
-  ['spore','腐木孢囊怪','bomber','bloom','#d6e784',{blast:73}],
-  ['raptor','隐叶蜥怪','runner','reptile','#7ec67d',{speed:93}],
-  ['orchid','续生兰怪','medic','tentacle','#e0acac']
+  ['vine','缠棘投手','turret','vine','#aed575',{fan:.28,attack:'wide',dossier:'扎根不动，在五向预警线结束后抛出棘弹。'}],
+  ['spore','腐木孢囊怪','bomber','seed','#d6e784',{blast:73,dossier:'沿地面缓缓靠近，停下鼓起后在标记圆内炸开。'}],
+  ['raptor','隐叶蜥怪','runner','lizard','#7ec67d',{speed:93,attack:'pounce',dossier:'伏低身子后突然扑出，预警线标出扑击方向。'}],
+  ['orchid','续生兰怪','medic','orchid','#e0acac',{attack:'aimed',dossier:'伸展枝条修复附近同伴，空闲时才会发射单弹。'}]
  ],
  ARCTIC:[
-  ['shell','冰壳苔兽','guard','shard','#a4def4'],
-  ['hound','冻原角犬','charger','reptile','#a9dafa',{chargeSpeed:347}],
-  ['spike','雪棱伏击怪','turret','shard','#c1e9f5',{fan:.24}],
-  ['moth','霜羽蛾怪','drone','bat','#c3d6ff',{double:.13}]
+  ['shell','冰壳苔兽','guard','shellback','#a4def4',{attack:'shock',dossier:'冰壳正面防弹，近身时冰震会覆盖预警圈。'}],
+  ['hound','冻原角犬','charger','hound','#a9dafa',{chargeSpeed:347,dossier:'长角对准预警带后沿直线前冲，避开正前方。'}],
+  ['spike','雪棱伏击怪','turret','crystalFan','#c1e9f5',{fan:.24,attack:'beam',dossier:'晶棱锁定狭窄光线，墙壁可截断它。'}],
+  ['moth','霜羽蛾怪','drone','wing','#c3d6ff',{double:.13,attack:'wide',dossier:'沿侧面绕行，再发射一束五向冰屑。'}]
  ],
  CITY:[
-  ['neon','霓虹巡猎体','drone','orb','#f2a1d8',{double:.17}],
-  ['alley','裂巷爬兽','runner','reptile','#e5a296',{speed:99}],
-  ['mask','橱窗假面怪','gunner','mask','#e6a8bc'],
-  ['leak','污水泡怪','bomber','slug','#b0c69e',{blast:69}]
+  ['neon','霓虹巡猎体','drone','watch','#f2a1d8',{double:.17,attack:'bank',dossier:'移动时锁定一条路径，弹丸碰墙后反射一次。'}],
+  ['alley','裂巷爬兽','runner','lizard','#e5a296',{speed:99,attack:'pounce',dossier:'钻过狭道追逐，短暂顿住后沿线扑来。'}],
+  ['mask','橱窗假面怪','gunner','facade','#e6a8bc',{attack:'beam',dossier:'拉开距离，眼部亮起并打出可被掩体挡住的直束。'}],
+  ['leak','污水泡怪','bomber','slug','#b0c69e',{blast:69,dossier:'接近会鼓起气泡并停下，预警圆结束后爆裂。'}]
  ],
  DUNES:[
-  ['scorpion','卷尾沙蝎','charger','roach','#ecd082',{chargeSpeed:337}],
-  ['viper','沙脊蝰怪','runner','reptile','#f0c87b',{speed:91}],
-  ['jar','蓄砂裂陶怪','bomber','mask','#e3a174',{blast:71}],
-  ['kite','沙丘飞鸢','drone','ray','#e6b383',{double:.16}]
+  ['scorpion','卷尾沙蝎','charger','scorpion','#ecd082',{chargeSpeed:337,dossier:'卷尾指向预警线，随后沿线冲锋。'}],
+  ['viper','沙脊蝰怪','runner','snake','#f0c87b',{speed:91,attack:'swipe',dossier:'贴地追赶，标出扇面后甩尾。'}],
+  ['jar','蓄砂裂陶怪','bomber','canister','#e3a174',{blast:71,dossier:'带裂纹的陶壳装满沙，靠近后先停再炸。'}],
+  ['kite','沙丘飞鸢','drone','wing','#e6b383',{double:.16,attack:'cross',dossier:'盘旋期间向四个互成直角的方向发射羽弹。'}]
  ],
  PYRAMID:[
-  ['sentinel','王陵石盾卫','guard','mask','#e7c294'],
-  ['sphinx','砂狮伏击兽','charger','reptile','#f0ce92',{chargeSpeed:325}],
-  ['eye','金瞳浮雕怪','turret','orb','#f2d08d',{fan:.29}],
-  ['beetle','缠布铜甲虫','runner','roach','#cda975',{speed:82}]
+  ['sentinel','王陵石盾卫','guard','obelisk','#e7c294',{attack:'shock',dossier:'举石盾减免正面弹伤，并用圆形预警发动震击。'}],
+  ['sphinx','砂狮伏击兽','charger','sphinx','#f0ce92',{chargeSpeed:325,dossier:'贴地靠近，短暂蓄力后沿预警方向扑出。'}],
+  ['eye','金瞳浮雕怪','turret','watch','#f2d08d',{fan:.29,attack:'beam',dossier:'固定金瞳会显出一条细线，随后沿线射击。'}],
+  ['beetle','缠布铜甲虫','runner','roach','#cda975',{speed:82,attack:'swipe',dossier:'迅速贴近，双颚关合的方向会提前标出。'}]
  ],
  MAYA:[
-  ['jade','翡翠哨石像','turret','mask','#8bd1a3',{fan:.32}],
-  ['feather','绿羽翼蛇','drone','ray','#b7de90',{double:.20}],
-  ['moss','苔井蘑灵','medic','bloom','#9ecb93'],
-  ['seed','覆石爆果','bomber','bloom','#c0ba78',{blast:68}]
+  ['jade','翡翠哨石像','turret','obelisk','#8bd1a3',{fan:.32,attack:'spread',dossier:'原地刻出三条警示线，随后推出三枚翡翠弹。'}],
+  ['feather','绿羽翼蛇','drone','snake','#b7de90',{double:.20,attack:'ring',dossier:'绕行后向四周抖落数枚留有缺口的羽弹。'}],
+  ['moss','苔井蘑灵','medic','orchid','#9ecb93',{attack:'aimed',dossier:'优先修复附近同伴，闲时准备一发直射弹。'}],
+  ['seed','覆石爆果','bomber','seed','#c0ba78',{blast:68,dossier:'追到附近时停下，裂开前会显示爆炸边界。'}]
  ],
  MAGMA:[
-  ['ember','炭火裂甲怪','bomber','shard','#fb9a74',{blast:80}],
-  ['huffer','焦岩角兽','charger','reptile','#f39b76',{chargeSpeed:340}],
-  ['obsidian','黑曜圆盾怪','guard','mask','#e99c8b'],
-  ['spout','火山喷口怪','turret','tentacle','#ffbc7b',{fan:.31}]
+  ['ember','炭火裂甲怪','bomber','cinder','#fb9a74',{blast:80,dossier:'靠近后岩甲发亮，圆形预警结束时火芯爆裂。'}],
+  ['huffer','焦岩角兽','charger','sphinx','#f39b76',{chargeSpeed:340,dossier:'蓄力冲撞前会画出直线，撞到岩体便停下。'}],
+  ['obsidian','黑曜圆盾怪','guard','shellback','#e99c8b',{attack:'shock',dossier:'黑曜盾吸收部分正面弹伤，并在预警圈内震击。'}],
+  ['spout','火山喷口怪','turret','polyp','#ffbc7b',{fan:.31,attack:'ring',dossier:'原地酝酿，随后从喷口向四周喷出有间隙的弹丸。'}]
  ],
  ABYSS:[
-  ['ray','荧纹翼鳐','runner','ray','#79e3da',{speed:99}],
-  ['lantern','提灯鲉怪','gunner','tentacle','#75c0be'],
-  ['jelly','补光伞水母','medic','jelly','#9ae4c9'],
-  ['coral','管珊瑚炮虫','turret','bloom','#faa7a9',{fan:.29}]
+  ['ray','荧纹翼鳐','runner','ray','#79e3da',{speed:99,attack:'swipe',dossier:'向玩家游近，摆尾前画出扇形范围。'}],
+  ['lantern','提灯鲉怪','gunner','polyp','#75c0be',{attack:'beam',dossier:'先点亮一条预警细线，再沿线射出短促光束。'}],
+  ['jelly','补光伞水母','medic','jelly','#9ae4c9',{attack:'cross',dossier:'修复附近同伴，闲时放出四枚直角方向的弹丸。'}],
+  ['coral','管珊瑚炮虫','turret','polyp','#faa7a9',{fan:.29,attack:'wide',dossier:'不移动，在五条分叉预警结束后齐射。'}]
  ],
  SKY:[
-  ['probe','蓄雷风浮标','turret','orb','#c6e9fb',{fan:.29}],
-  ['crawler','拉索盘旋机','drone','drone','#b9e8f6',{double:.15}],
-  ['ray','云幕翼鲸','charger','ray','#a6cfe8',{chargeSpeed:334}],
-  ['droplet','雾滴集群','bomber','jelly','#bdd8f6',{blast:65}]
+  ['probe','蓄雷风浮标','turret','barrel','#c6e9fb',{fan:.29,attack:'cross',dossier:'气象浮标停在原地，向四个直角方向放电。'}],
+  ['crawler','拉索盘旋机','drone','crane','#b9e8f6',{double:.15,attack:'bank',dossier:'沿侧面盘绕，射出能反弹一次的电弹。'}],
+  ['ray','云幕翼鲸','charger','mantle','#a6cfe8',{chargeSpeed:334,dossier:'蓄力后沿预警带滑翔冲撞，撞墙中止。'}],
+  ['droplet','雾滴集群','bomber','seed','#bdd8f6',{blast:65,dossier:'漂近后缩成一团，预警圆消失时炸开。'}]
  ]
 }).map(([tag,entries])=>[tag,entries.map(([key,name,behavior,skin,color,overrides])=>{
  const [hp,r]=FAUNA_STATS[behavior];
- return {id:tag.toLowerCase()+'_'+key,name,behavior,skin,color,hp,r,...overrides};
+ const form=faunaForms[skin]??0;
+ faunaForms[skin]=form+1;
+ return {id:tag.toLowerCase()+'_'+key,name,behavior,skin,color,hp,r,form,...overrides};
 })]));
 
 function drawThemeFauna(e,color,skin,paint=ctx){
@@ -767,13 +773,224 @@ function drawThemeFauna(e,color,skin,paint=ctx){
  const shell=e.flash>0?'#fff6da':color;
  const ink='#17222b', light='#f7f8e7';
  const step=Math.round(Math.sin(clock*14+x));
- const hovering=['bat','orb','jelly','drone','ray'].includes(skin);
+ const form=ENEMY_TYPES[e.type]?.form??0;
+ const hovering=['bat','orb','jelly','drone','ray','watch','barrel','wing','mantle'].includes(skin);
  const lift=hovering?Math.round(Math.sin(clock*5+x)*2)-2:0;
  rect(ctx,'#10141ab5',x-e.r,y+e.r*.64,e.r*2,6);
  ctx.save();
  ctx.translate(Math.round(x),Math.round(y)+lift);
  ctx.rotate(e.a||0);
+ const crouch=e.t>0&&(kind==='charger'||ENEMY_TYPES[e.type]?.attack==='pounce');
+ const elongated=e.charge>0;
+ ctx.scale([1,.90,1.13,.97][form%4]*(elongated?1.14:1),[1,1.16,.86,1.06][form%4]*(crouch?.86:1));
+ if(form%3===1){
+  for(const side of [-1,1])poly(ctx,ink,[[-10,side*4],[-14,side*9],[-8,side*11],[-4,side*6]]);
+ }else if(form%3===2){
+  poly(ctx,ink,[[-8,-5],[-15,-4],[-18,0],[-15,4],[-8,5]]);
+  line(ctx,shell,2,-15,0,-8,0);
+ }
  switch(skin){
+ case 'wrench':
+  for(const side of [-1,1]){
+   rect(ctx,ink,-10,side*7-3,17,6);
+   rect(ctx,'#7c877e',-9+side*step,side*7-2,13,3);
+  }
+  poly(ctx,ink,[[-10,-6],[3,-7],[9,-4],[9,5],[5,8],[-9,7]]);
+  rect(ctx,shell,-7,-5,12,9);rect(ctx,'#354747',0,-3,7,5);rect(ctx,light,4,-2,2,3);
+  poly(ctx,'#4d615c',[[4,5],[9,6],[15,4],[21,6],[20,10],[17,11],[14,9],[9,11],[4,9]]);
+  poly(ctx,shell,[[9,7],[15,5],[19,6],[17,8],[19,9],[17,10],[14,8],[10,9]]);
+  break;
+ case 'barrel':
+  poly(ctx,ink,[[-12,-6],[-7,-10],[7,-10],[12,-7],[12,7],[7,10],[-8,10],[-12,6]]);
+  rect(ctx,'#4e6272',-10,-6,20,12);rect(ctx,shell,-8,-7,16,4);rect(ctx,shell,-8,3,16,4);
+  for(const side of [-1,1]){
+   rect(ctx,'#839492',side*9-1,-7,3,14);rect(ctx,ink,side*9-2,-2,5,4);
+  }
+  rect(ctx,light,3,-2,4,3);
+  break;
+ case 'canister':
+  poly(ctx,ink,[[-14,-3],[-10,-8],[-3,-11],[8,-8],[12,-3],[13,5],[5,10],[-6,8],[-12,5]]);
+  poly(ctx,'#655a5d',[[-12,-2],[-8,-7],[-3,-8],[7,-6],[10,-2],[10,5],[4,8],[-6,6],[-10,4]]);
+  poly(ctx,shell,[[-10,-3],[-7,-6],[-3,-7],[7,-5],[9,-2],[5,2],[-6,1]]);
+  rect(ctx,ink,7,-3,7,6);rect(ctx,e.t>0?light:shell,11,-2,3,4);
+  line(ctx,'#29323b',1,-2,-6,-1,-2);line(ctx,'#29323b',1,-1,-2,-6,1);
+  line(ctx,'#29323b',1,2,2,4,6);
+  break;
+ case 'maul':
+  for(const side of [-1,1]){
+   rect(ctx,ink,-12,side*9-3,19,6);rect(ctx,'#626e74',-10,side*9-2,13,3);
+   rect(ctx,shell,-9+side*step,side*9-1,3,2);
+  }
+  rect(ctx,'#383949',-10,-6,18,12);rect(ctx,shell,-6,-5,10,3);rect(ctx,light,0,-3,4,3);
+  poly(ctx,ink,[[4,-9],[10,-12],[15,-8],[17,-4],[17,4],[14,9],[9,11],[4,7]]);
+  poly(ctx,shell,[[6,-7],[10,-10],[13,-7],[15,-3],[15,4],[12,7],[8,8],[6,5]]);
+  rect(ctx,'#bfa78a',9,-3,5,4);
+  break;
+ case 'welder':
+  poly(ctx,ink,[[-13,-6],[-10,-10],[-1,-10],[4,-5],[4,7],[-2,10],[-12,8]]);
+  rect(ctx,'#515c67',-11,-6,13,12);rect(ctx,shell,-10,-7,11,3);
+  line(ctx,ink,6,-7,4,0,-4);line(ctx,'#8a949b',3,-7,4,0,-4);
+  line(ctx,ink,6,0,-4,8,-4);line(ctx,shell,3,0,-4,8,-4);
+  line(ctx,ink,5,8,-4,15,1);line(ctx,'#a4a09d',2,8,-4,15,1);
+  rect(ctx,e.t>0?light:shell,13,-1,4,4);
+  break;
+ case 'watch':
+  poly(ctx,ink,[[-13,0],[-9,-8],[-1,-11],[7,-9],[14,-3],[14,4],[8,10],[-2,11],[-9,7]]);
+  poly(ctx,shell,[[-10,0],[-7,-6],[0,-9],[7,-7],[11,-3],[11,4],[6,8],[-1,9],[-7,5]]);
+  poly(ctx,'#344969',[[-7,0],[-3,-5],[5,-6],[10,-2],[10,3],[4,6],[-4,5]]);
+  rect(ctx,light,5,-3,5,6);rect(ctx,e.t>0?'#fcd789':'#6767bf',7,-2,3,3);
+  for(const side of [-1,1])rect(ctx,'#8495b8',-2,side*13-1,4,2);
+  break;
+ case 'facade':
+  poly(ctx,ink,[[-11,-10],[3,-11],[12,-7],[13,6],[5,10],[-10,7],[-13,0]]);
+  poly(ctx,'#6b576a',[[-10,-8],[2,-9],[10,-6],[11,5],[4,8],[-8,6],[-11,0]]);
+  poly(ctx,shell,[[-4,-9],[4,-8],[10,-5],[11,4],[4,7],[-5,8],[-7,0]]);
+  rect(ctx,ink,3,-7,3,13);rect(ctx,light,4,-5,2,2);rect(ctx,light,4,2,2,2);
+  rect(ctx,'#575468',-10,-5,4,9);
+  break;
+ case 'shellback':
+  poly(ctx,ink,[[-14,0],[-11,-9],[-3,-12],[6,-9],[14,-6],[14,5],[8,10],[-2,12],[-11,8]]);
+  poly(ctx,shell,[[-12,0],[-9,-7],[-2,-10],[5,-7],[12,-5],[12,5],[6,8],[-2,10],[-9,6]]);
+  poly(ctx,'#435e74',[[-9,-3],[-2,-7],[4,-3],[5,3],[-2,6],[-9,2]]);
+  line(ctx,light,1,-3,-8,-3,6);rect(ctx,'#2d4058',7,-4,6,7);rect(ctx,light,10,-2,3,3);
+  break;
+ case 'crane':
+  poly(ctx,ink,[[-14,-2],[-9,-6],[1,-7],[8,-4],[9,7],[1,10],[-8,7]]);
+  poly(ctx,'#576c72',[[-12,-2],[-8,-4],[0,-5],[6,-3],[7,6],[1,8],[-7,6]]);
+  rect(ctx,shell,-4,-3,9,4);rect(ctx,light,2,-2,3,2);
+  for(const side of [-1,1]){
+   line(ctx,'#536477',3,-2,side*4,6,side*10);
+   line(ctx,shell,2,6,side*10,15,side*8);
+   rect(ctx,ink,14,side*8-2,4,4);
+  }
+  rect(ctx,'#304556',-11,-7,4,3);rect(ctx,shell,-11,-8,4,2);
+  break;
+ case 'wing':
+  for(const side of [-1,1]){
+   poly(ctx,ink,[[-7,side*2],[-11,side*8],[-7,side*(15+step)],[2,side*11],[10,side*4]]);
+   poly(ctx,shell,[[-6,side*3],[-9,side*8],[-6,side*(13+step)],[1,side*10],[7,side*4]]);
+   line(ctx,'#647a94',1,-7,side*8,0,side*6);
+  }
+  poly(ctx,'#394d65',[[-8,0],[-3,-6],[7,-4],[13,0],[8,4],[-4,6]]);
+  rect(ctx,light,7,-1,4,2);rect(ctx,shell,-10,-2,6,4);
+  break;
+ case 'vine':
+  for(const side of [-1,1]){
+   line(ctx,'#435d39',4,-2,side*3,-9,side*6);line(ctx,shell,2,-9,side*6,-15,side*9);
+   poly(ctx,shell,[[-7,side*3],[-4,side*10],[3,side*12],[6,side*6],[1,side*3]]);
+   line(ctx,'#5e6b45',1,-4,side*8,3,side*5);
+  }
+  poly(ctx,ink,[[-9,0],[-3,-7],[6,-6],[13,-3],[13,3],[5,6],[-4,8]]);
+  poly(ctx,shell,[[-6,0],[-2,-5],[5,-4],[11,-2],[11,2],[4,4],[-3,6]]);
+  rect(ctx,e.t>0?light:'#4e6547',7,-2,4,4);
+  break;
+ case 'seed':
+  poly(ctx,ink,[[-14,-2],[-9,-7],[-5,-12],[1,-8],[9,-7],[13,-2],[13,4],[9,9],[1,11],[-7,8],[-12,4]]);
+  poly(ctx,shell,[[-12,-2],[-8,-5],[-5,-9],[1,-6],[8,-5],[11,-2],[11,4],[7,7],[-1,9],[-7,6],[-10,3]]);
+  line(ctx,'#526343',3,-9,0,7,4);line(ctx,'#566445',1,0,-6,-4,4);
+  rect(ctx,e.t>0?light:'#c1d691',7,-3,4,5);rect(ctx,'#474e3d',-2,4,4,3);
+  break;
+ case 'lizard':
+  line(ctx,'#425c55',3,-6,0,-14,step*2);line(ctx,shell,2,-14,step*2,-21,step*4);
+  for(const side of [-1,1]){
+   line(ctx,'#3f554b',3,-5,side*3,-7+step,side*8);rect(ctx,shell,-8+step,side*8-1,4,2);
+   line(ctx,shell,2,4,side*4,5-step,side*8);
+  }
+  poly(ctx,ink,[[-11,0],[-5,-5],[7,-5],[14,-2],[15,2],[7,5],[-5,5]]);
+  poly(ctx,shell,[[-10,0],[-4,-4],[7,-4],[12,-1],[12,2],[7,3],[-4,4]]);
+  rect(ctx,light,8,-2,2,2);line(ctx,'#789d62',1,-5,0,7,0);
+  break;
+ case 'orchid':
+  for(const side of [-1,1]){
+   line(ctx,'#576344',3,0,side*3,-12,side*10);
+   poly(ctx,shell,[[-7,side*5],[-4,side*12],[3,side*13],[6,side*7],[0,side*4]]);
+   poly(ctx,'#936f8f',[[2,side*2],[7,side*6],[11,side*4],[9,side*1]]);
+  }
+  poly(ctx,ink,[[-10,-3],[-1,-7],[8,-4],[11,1],[7,6],[-3,5]]);
+  poly(ctx,shell,[[-7,-2],[-1,-5],[7,-3],[9,1],[6,4],[-2,3]]);
+  rect(ctx,light,5,-1,3,2);
+  break;
+ case 'hound':
+  for(const side of [-1,1]){
+   line(ctx,'#43566b',4,-6,side*3,-11+step*side,side*9);
+   line(ctx,shell,3,5,side*4,5-step*side,side*10);
+  }
+  poly(ctx,ink,[[-12,-5],[-7,-8],[4,-7],[10,-5],[16,-2],[15,3],[7,6],[-7,7],[-12,3]]);
+  poly(ctx,shell,[[-10,-4],[-7,-6],[4,-5],[9,-3],[13,-1],[13,2],[6,4],[-6,5],[-10,2]]);
+  poly(ctx,light,[[6,-3],[9,-8],[13,-12],[12,-6],[10,-2]]);
+  rect(ctx,light,10,2,3,1);rect(ctx,'#4d7290',9,-2,2,2);
+  break;
+ case 'crystalFan':
+  for(const side of [-1,1]){
+   poly(ctx,ink,[[-10,side*3],[-8,side*11],[-3,side*13],[4,side*8],[6,side*4]]);
+   poly(ctx,shell,[[-8,side*4],[-6,side*10],[-3,side*11],[4,side*5]]);
+   line(ctx,light,1,-3,side*10,0,side*6);
+  }
+  poly(ctx,ink,[[-9,-4],[-3,-7],[7,-6],[13,-2],[13,3],[5,7],[-5,6]]);
+  poly(ctx,shell,[[-7,-3],[-2,-5],[6,-4],[11,-1],[11,2],[4,5],[-4,4]]);
+  rect(ctx,e.t>0?light:'#455a78',7,-3,4,6);
+  break;
+ case 'snake':
+  line(ctx,'#3b5153',5,-14,step*4,-8,-4);line(ctx,shell,3,-14,step*4,-8,-4);
+  line(ctx,'#3b5153',6,-8,-4,-3,4);line(ctx,shell,4,-8,-4,-3,4);
+  line(ctx,shell,5,-3,4,5,0);
+  poly(ctx,ink,[[2,-3],[8,-5],[13,-2],[13,2],[8,5],[2,3]]);
+  poly(ctx,shell,[[4,-3],[8,-4],[11,-1],[11,1],[8,3],[4,2]]);
+  rect(ctx,light,9,-2,2,2);rect(ctx,light,9,1,2,2);
+  break;
+ case 'scorpion':
+  for(const side of [-1,1]){
+   for(const x of [-7,0,6])line(ctx,'#775d46',2,x,side*4,x-4+step,side*10);
+   line(ctx,shell,4,5,side*3,12,side*7);
+   poly(ctx,shell,[[11,side*5],[15,side*4],[18,side*7],[15,side*9],[12,side*9]]);
+  }
+  line(ctx,'#795448',4,-7,1,-14,-3);line(ctx,shell,3,-14,-3,-16,-9);rect(ctx,light,-17,-10,4,3);
+  poly(ctx,ink,[[-11,-4],[-5,-7],[8,-5],[11,0],[8,5],[-7,6],[-11,3]]);
+  poly(ctx,shell,[[-8,-3],[-4,-5],[7,-4],[9,0],[7,4],[-6,4]]);
+  rect(ctx,light,7,-2,2,3);
+  break;
+ case 'obelisk':
+  poly(ctx,ink,[[-11,-8],[-2,-11],[6,-11],[11,-7],[13,5],[9,11],[-5,11],[-13,7]]);
+  poly(ctx,'#5e6961',[[-9,-6],[-2,-9],[5,-9],[9,-6],[11,4],[8,9],[-4,9],[-11,6]]);
+  poly(ctx,shell,[[-5,-6],[0,-8],[5,-8],[8,-4],[9,5],[6,7],[-3,7],[-6,4]]);
+  rect(ctx,'#3d564d',-1,-6,3,11);rect(ctx,light,5,-4,3,2);rect(ctx,light,5,2,3,2);
+  rect(ctx,shell,-10,3,4,2);rect(ctx,shell,-8,6,4,2);
+  break;
+ case 'sphinx':
+  for(const side of [-1,1]){
+   poly(ctx,'#5e515c',[[-11,side*4],[-10+step,side*9],[-3+step,side*9],[-4,side*4]]);
+   line(ctx,shell,4,4,side*4,9-step*side,side*9);
+  }
+  poly(ctx,ink,[[-12,-4],[-8,-8],[1,-7],[5,-10],[11,-7],[15,-3],[15,3],[11,7],[5,10],[1,6],[-10,5]]);
+  poly(ctx,shell,[[-10,-3],[-7,-6],[2,-5],[5,-7],[10,-5],[13,-2],[13,2],[10,5],[5,7],[2,4],[-8,4]]);
+  rect(ctx,'#755e4c',4,-6,3,12);rect(ctx,light,9,-3,3,2);rect(ctx,light,9,1,3,2);
+  break;
+ case 'cinder':
+  poly(ctx,ink,[[-12,-4],[-7,-9],[-4,-8],[0,-12],[6,-7],[9,-9],[13,-3],[13,4],[8,10],[3,8],[-5,10],[-12,4]]);
+  poly(ctx,'#624b53',[[-10,-3],[-6,-7],[-3,-5],[1,-9],[6,-5],[9,-6],[11,-2],[11,4],[7,8],[2,6],[-5,8],[-10,3]]);
+  line(ctx,shell,2,-8,1,-2,-2);line(ctx,shell,2,-2,-2,2,4);line(ctx,shell,2,2,4,8,0);
+  rect(ctx,e.t>0?light:shell,7,-3,4,5);
+  break;
+ case 'polyp':
+  for(const side of [-1,1]){
+   line(ctx,'#594d62',4,-2,side*2,-7,side*10);
+   line(ctx,shell,2,-7,side*10,-14,side*(9+step));
+   line(ctx,shell,2,-5,side*6,4,side*9);
+   rect(ctx,light,2,side*9-1,3,2);
+  }
+  poly(ctx,ink,[[-11,-4],[-3,-8],[5,-7],[13,-3],[12,4],[5,7],[-4,7]]);
+  poly(ctx,shell,[[-8,-3],[-2,-6],[4,-5],[10,-2],[10,3],[4,5],[-3,5]]);
+  rect(ctx,e.t>0?light:'#42576b',6,-3,4,6);
+  break;
+ case 'mantle':
+  for(const side of [-1,1]){
+   poly(ctx,ink,[[-13,0],[-13,side*7],[-7,side*(16+step)],[5,side*12],[13,side*4]]);
+   poly(ctx,shell,[[-11,side*2],[-11,side*7],[-6,side*(14+step)],[4,side*10],[10,side*4]]);
+   line(ctx,'#748da7',2,-8,side*7,4,side*6);
+  }
+  poly(ctx,'#3a5366',[[-12,0],[-5,-6],[9,-5],[15,0],[9,5],[-5,6]]);
+  rect(ctx,shell,4,-3,5,6);rect(ctx,light,11,-1,2,2);
+  break;
  case 'rat':
   line(ctx,'#4d3b43',4,-7,1,-14,5);line(ctx,'#a58379',2,-13,5,-22,3+step);
   for(const side of [-1,1]){
@@ -1348,15 +1565,72 @@ const THEME_WEAPONS = [
  {id:'sky-thunder',theme:'SKY',name:'云顶引雷器',desc:'高速连锁电弧 · 兼顾射程与连续命中',color:'#ddf4ff',rate:.36,damage:32,speed:670,kind:'arc',cost:28}
 ];
 WEAPONS.push(...THEME_WEAPONS);
+const STAGE_BANDS = [
+ {waves:[2,2,3], enemies:[10,15,20]},
+ {waves:[2,3,3,4], enemies:[13,19,24,29]},
+ {waves:[3,3,4,4,5], enemies:[18,23,29,32,37]}
+];
+// Additional room names, two guardian identities, and their rotating attack patterns.
+const CHAPTER_GUARDIANS={
+ DEPOT:['工具测试坪','机具封存间','焊枪领班','自动检修总机','fan','beam','radial'],
+ COOLANT:['冷媒调度层','低温调节间','回流阀兵','极冷泵站长','fan','ground','radial'],
+ FOUNDRY:['模具预热区','大炉控制台','坩埚搬运长','铸炉主锤','ground','radial','beam'],
+ ASSEMBLY:['零件标定间','总装校准厅','双臂铆工','装配线总管','beam','fan','ground'],
+ COMPACTOR:['废料转运台','回收机主井','压板巡长','双轴压缩机','ground','fan','radial'],
+ SWITCHGEAR:['母线切换层','主网控制间','高压继电座','母线监察机','beam','radial','ground'],
+ CONVEYOR:['窄带提速场','配送调度间','分拣滚刀长','调度巨轮','fan','radial','beam'],
+ FILTER:['排液阀室','终末过滤池','酸雾罐卫','双罐滤蚀机','ground','fan','radial'],
+ HANGAR:['起落架塔台','总控机坪','机库铆钉手','重甲调度机','fan','beam','ground'],
+ CRYSTAL:['折光前庭','蓄能晶柱大厅','棱镜浮子','七棱储能核','beam','radial','ground'],
+ JUNGLE:['潮湿标本站','根网蓄水层','缠索藤灵','温室母藤','ground','fan','radial'],
+ ARCTIC:['除冰旋闸','极低温主库','冰针引导机','极霜库守','fan','ground','beam'],
+ CITY:['天桥匝道','立交封锁点','霓虹哨长','街区管制主机','beam','fan','radial'],
+ DUNES:['风蚀瞭望点','沙门补给堡','沙刃斥候','沉砂甲王','fan','ground','radial'],
+ PYRAMID:['砂石回廊','深层天井','石门哨卫','方碑守主','radial','beam','ground'],
+ MAYA:['藤桥平台','石阶主殿','翠刃雕像','阶台守护像','ground','radial','fan'],
+ ORBIT:['姿控维修环','深空导引舱','离子监视眼','星图统御核','beam','radial','ground'],
+ MAGMA:['断崖观测台','熔井中心','喷火熔卫','熔环巨像','ground','radial','beam'],
+ ABYSS:['保压过渡室','海沟潜压厅','回声鳐卫','深渊回响体','radial','ground','fan'],
+ METRO:['信号机房','废弃调车场','铁壳蟑螂王','深轨鼠王','fan','ground','radial'],
+ SKY:['避雷针阵列','塔顶观测坪','蓄雷风卫','雷暴指挥浮标','beam','ground','radial']
+};
+function mirrorStage(stage,name,horizontal){
+ const walls=stage.walls.map(([x,y,w,h])=>[horizontal?W-x-w:x,horizontal?y:H-y-h,w,h]);
+ const terrain=stage.terrain?.map(zone=>({...zone,
+  x:horizontal?W-zone.x-zone.w:zone.x,y:horizontal?zone.y:H-zone.y-zone.h,
+  vx:(zone.vx??0)*(horizontal?-1:1),vy:(zone.vy??0)*(horizontal?1:-1)
+ }));
+ return {...stage,name,walls,terrain};
+}
+function chapterGuardian(theme,rank,name,patterns,index){
+ const major=rank==='major', id=theme.tag.toLowerCase()+'_'+rank+'_boss';
+ ENEMY_TYPES[id]={name,behavior:'boss',rank,patterns,skin:ENEMY_TYPES[theme.roster[major?1:0]].skin,color:theme.tint,r:major?29:21,hp:(major?214:104)+index*(major?15:6)};
+ return id;
+}
+ENEMY_TYPES.boss={name:'反应堆机械臂',behavior:'boss',rank:'major',patterns:['beam','radial','ground'],color:'#ff9b75',r:34,hp:780};
+core.bossId='boss';
 const THEMES=[{...dock,name:'检修仓',detail:'设施里的检修工位与备用机器人',terrain:makeTerrain('DEPOT')},...variants,...biomes];
-for(const theme of THEMES){
+for(const [index,theme] of THEMES.entries()){
+ const band=STAGE_BANDS[Math.floor(index/7)];
+ const [fourth,fifth,miniName,majorName,miniAttack,majorAttack,finalAttack]=CHAPTER_GUARDIANS[theme.tag];
  theme.roster=THEME_FAUNA[theme.tag].map(({id,...spec})=>{
   ENEMY_TYPES[id]=spec;
   return id;
  });
- theme.rooms=THEME_ROOMS[theme.tag].map((stage,localIndex)=>({
-  ...theme,...stage,chapterName:theme.name,localIndex,
+ theme.bossIds=[
+  chapterGuardian(theme,'mini',miniName,miniAttack==='fan'?['fan','ground']:[miniAttack,'fan'],index),
+  chapterGuardian(theme,'major',majorName,[majorAttack,finalAttack,miniAttack],index)
+ ];
+ const stages=THEME_ROOMS[theme.tag].map(stage=>({
+  ...theme,...stage,chapterName:theme.name,
   terrain:stage.terrainSpots?theme.terrain?.map((zone,i)=>({...zone,x:stage.terrainSpots[i][0],y:stage.terrainSpots[i][1]})):theme.terrain
+ }));
+ if(band.waves.length>3)stages.push(mirrorStage(stages[1],fourth,false));
+ if(band.waves.length>4)stages.push(mirrorStage(stages[2],fifth,true));
+ const middle=Math.floor((stages.length-1)/2), last=stages.length-1;
+ theme.rooms=stages.map((stage,localIndex)=>({...stage,localIndex,
+  waves:band.waves[localIndex],enemyCount:band.enemies[localIndex],
+  bossId:localIndex===last?theme.bossIds[1]:localIndex===middle?theme.bossIds[0]:null
  }));
 }
 const weaponId=weapon=>weapon.id??weapon.kind;
@@ -1364,6 +1638,7 @@ const weaponById=id=>WEAPONS.find(weapon=>weaponId(weapon)===id);
 const signatureFor=tag=>THEME_WEAPONS.find(weapon=>weapon.theme===tag);
 const themePosition=tag=>THEMES.findIndex(theme=>theme.tag===tag);
 const isFinalTheme=theme=>theme===THEMES.at(-1);
+const isCoreRoom=(index=room,theme=activeTheme)=>Boolean(theme&&isFinalTheme(theme)&&index===theme.rooms.length);
 const mapCleared=(data,i)=>i>=0&&(i<data.cleared||data.mapClears.includes(THEMES[i]?.tag));
 const mapAvailable=(data,i)=>i>=0&&i<THEMES.length&&(i<=data.cleared||data.mapPermits.includes(THEMES[i].tag)||mapCleared(data,i)||mapCleared(data,i-1));
 const mapPrice=i=>88+(i-1)*12;
@@ -1371,6 +1646,7 @@ function mapLabels(data){
  return THEMES.map((theme,i)=>`<option value="${theme.tag}">${i+1}. ${theme.name}${mapCleared(data,i)?' · 已通关':!mapAvailable(data,i)?' · 未解锁':''}</option>`).join('');
 }
 const behaviorOf=e=>ENEMY_TYPES[e.type]?.behavior??e.type;
+const isBoss=e=>behaviorOf(e)==='boss';
 const keys=new Set(), mouse={x:520,y:200,held:false};
 let homeView='office';
 let mode='menu', room=-1, map=dock, rooms=[], activeTheme=null, pendingRoom=null, phase='ready', clock=0, runTime=0, shake=0, kills=0, shots=0, toastUntil=0;
@@ -1540,7 +1816,14 @@ const MONSTER_ROLES={
  guard:'正面抵挡一部分子弹伤害。',
  boss:'发射横扫激光和扇形弹幕。'
 };
-const monsterName=id=>id==='boss'?'反应堆机械臂':ENEMY_TYPES[id].name;
+const monsterName=id=>ENEMY_TYPES[id].name;
+const themeMonsters=theme=>[...theme.roster,...theme.bossIds];
+const BOSS_DOSSIER_MOVES={beam:'线形光束',radial:'环形弹幕',fan:'扇形弹幕',dash:'直线冲撞',ground:'落点轰击',cross:'十字光束'};
+function monsterDescription(id){
+ const spec=ENEMY_TYPES[id];
+ if(spec.behavior==='boss')return (spec.rank==='mini'?'小首领':'首领')+' · '+spec.patterns.map(move=>BOSS_DOSSIER_MOVES[move]??'预警攻击').join('、')+'。';
+ return spec.dossier??MONSTER_ROLES[spec.behavior??id];
+}
 function drawMonsterIcon(canvas,id){
  const c=canvas.getContext('2d');
  if(!c)return;
@@ -1548,21 +1831,23 @@ function drawMonsterIcon(canvas,id){
  const e={type:id,x:0,y:0,a:-.15,hp:1,maxHp:1,r,flash:0,t:0};
  c.clearRect(0,0,64,56);
  c.save();c.translate(32,26);
- const scale=id==='boss'?.58:1.15;
+ const scale=isBoss(e)?Math.min(.8,23/(r+5)):1.15;
  c.scale(scale,scale);
- if(id==='boss')drawBoss(e,c);
+ if(isBoss(e))drawBoss(e,c);
  else drawThemeFauna(e,monster.color,monster.skin,c);
  c.restore();
 }
 function renderBestiary(){
  const tag=$('bestiaryTheme').value;
  const theme=THEMES.find(entry=>entry.tag===tag);
- const sections=tag==='REACTOR'?[{name:core.name,roster:['boss']}]:theme?[theme]:[...THEMES,{name:core.name,roster:['boss']}];
+ const selected=tag==='REACTOR'?[]:theme?[theme]:THEMES;
+ const sections=selected.map(entry=>({name:entry.name,roster:themeMonsters(entry)}));
+ if(!theme)sections.push({name:core.name,roster:['boss']});
  const grid=$('bestiaryGrid');
  const seen=new Set(profile.seenMonsters), ids=[];
  grid.innerHTML=sections.map(({name,roster})=>`<section class="monster-group" aria-label="${name}"><h2>${name}</h2><div class="bestiary-grid">${roster.map(id=>{
   const index=ids.push(id)-1, discovered=seen.has(id);
-  return `<article class="monster-entry ${discovered?'':'undiscovered'}"><canvas id="best-icon-${index}" width="64" height="56" aria-hidden="true"></canvas><div><h3>${monsterName(id)}</h3><p>${MONSTER_ROLES[behaviorOf({type:id})]}</p>${discovered?'':'<p class="monster-lock">尚未遭遇</p>'}</div></article>`;
+  return `<article class="monster-entry ${discovered?'':'undiscovered'}"><canvas id="best-icon-${index}" width="64" height="56" aria-hidden="true"></canvas><div><h3>${monsterName(id)}</h3><p>${monsterDescription(id)}</p>${discovered?'':'<p class="monster-lock">尚未遭遇</p>'}</div></article>`;
  }).join('')}</div></section>`).join('');
  $('bestiaryCount').textContent=`已遭遇 ${ids.filter(id=>seen.has(id)).length} / ${ids.length} 种`;
  ids.forEach((id,i)=>drawMonsterIcon($('best-icon-'+i),id));
@@ -1581,7 +1866,7 @@ function recordMonsters(ids){
 let missionRosterKey='';
 function showMissionMonsters(){
  const list=$('missionMonsters');
- const ids=map===core?['boss']:map.chapterName?map.roster:[];
+ const ids=map===core?['boss']:map.chapterName?[...map.roster,...(map.bossId?[map.bossId]:[])]:[];
  list.hidden=!ids.length;
  const key=ids.join(',');
  if(key===missionRosterKey)return;
@@ -1668,48 +1953,90 @@ const newPlayer=(hero=HEROES[0])=>{
 };
 player=newPlayer();
 const CHECKPOINT_KEY='nightshift-checkpoint-v1';
-const SAVED_NUMBERS=['level','hp','maxHp','speed','damage','fireMult','dashCd','phase','ram'];
-const SAVED_FLAGS=['leech','armor','shield','split','shock'];
+const CHECKPOINT_OWNER=globalThis.crypto?.randomUUID?.()??`tab-${Date.now()}-${Math.random()}`;
+const SAVED_NUMBERS=['level','hp','maxHp','speed','damage','fireMult','dashCd','phase','ram',
+ 'x','y','r','inv','flash','shot','dash','dashLeft','stepDistance','dx','dy','angle','zoneTime','exposure',
+ 'terrainHit','terrainCharge','slideX','slideY'];
+const SAVED_FLAGS=['leech','armor','shield','split','shock','leftFoot'];
+const CHECKPOINT_MODES=['play','pause','bag','upgrade','loadout'];
+let nextCheckpointAt=0, claimCheckpoint=false;
 function loadCheckpoint(){
  try{
   const state=JSON.parse(localStorage.getItem(CHECKPOINT_KEY));
-  if(!state||state.version!==1||!Array.isArray(state.bag)||!Array.isArray(state.modules))return null;
+  if(!state||![1,2].includes(state.version)||!Array.isArray(state.bag)||!Array.isArray(state.modules))return null;
   const theme=THEMES[themePosition(state.tag)],hero=HEROES.find(entry=>entry.id===state.hero);
-  if(!theme||!hero||!Number.isInteger(state.room)||state.room < -1||state.room>ROOM_COUNT||
-   (state.room===ROOM_COUNT&&!isFinalTheme(theme))||!state.bag.some(weaponById)||
-   !state.stats||!Number.isFinite(state.stats.hp)||state.stats.hp<=0)return null;
+  if(!theme||!hero||!Number.isInteger(state.room)||!state.bag.some(weaponById)||
+   !Number.isFinite(state.stats?.hp)||state.stats.hp<=0)return null;
+  if(state.version===1&&state.room===3&&isFinalTheme(theme))state.room=theme.rooms.length;
+  if(state.room< -1||state.room>theme.rooms.length||
+     (state.room===theme.rooms.length&&!isFinalTheme(theme)))return null;
+  if(state.version===2&&(!Array.isArray(state.enemies)||!Array.isArray(state.bullets)||
+     !Array.isArray(state.shotLoot)||!Number.isFinite(state.wave?.left)||
+     state.enemies.some(enemy=>!enemy||!Object.hasOwn(ENEMY_TYPES,enemy.type)||!Number.isFinite(enemy.hp))||
+     state.bullets.some(bullet=>!bullet||!Number.isFinite(bullet.ttl))||
+     !Number.isFinite(state.stats.x)||!Number.isFinite(state.stats.y)||
+     !['ready','combat','reward'].includes(state.phase)))return null;
   return state;
  }catch{return null;}
 }
 function saveCheckpoint(){
- if(!activeTheme||!['ready','combat'].includes(phase)||player.hp<=0)return false;
- const state={version:1,tag:activeTheme.tag,room,ready:phase==='ready',hero:player.hero.id,
-  bag:player.bag.map(weaponId),equipped:player.equipped,
-  modules:chosen.map(module=>MODULES.indexOf(module)),kills,shots,runTime,
-  stats:Object.fromEntries([...SAVED_NUMBERS,...SAVED_FLAGS].map(key=>[key,player[key]])),
-  loot:lootOrder.map(weaponId),giftDropped};
- if(state.ready){
-  state.drops=drops.map(({kind,x,y,weapon})=>({kind,x,y,id:weapon&&weaponId(weapon)}));
-  state.silver=silverDrops.map(({x,y,count})=>({x,y,count}));
- }
- try{localStorage.setItem(CHECKPOINT_KEY,JSON.stringify(state));return true;}catch{return false;}
+ if(!activeTheme||!CHECKPOINT_MODES.includes(mode)||player.hp<=0)return false;
+ nextCheckpointAt=runTime+5;
+ try{
+  const previous=loadCheckpoint();
+  if(!claimCheckpoint&&previous?.owner&&previous.owner!==CHECKPOINT_OWNER)return false;
+  const enemyIds=new Map(enemies.map((enemy,index)=>[enemy,index]));
+  const enemyRefs=items=>items?[...items].map(enemy=>enemyIds.get(enemy)).filter(Number.isInteger):[];
+  const shotLoot=[], shotIds=new Map();
+  const liveBullets=bullets.map(({hit,loot,...bullet})=>{
+   let shot=null;
+   if(loot){
+    if(!shotIds.has(loot)){shotIds.set(loot,shotLoot.length);shotLoot.push({...loot});}
+    shot=shotIds.get(loot);
+   }
+   return {...bullet,hit:enemyRefs(hit),shot};
+  });
+  const state={version:2,owner:CHECKPOINT_OWNER,tag:activeTheme.tag,room,phase,view:mode,hero:player.hero.id,
+   bag:player.bag.map(weaponId),equipped:player.equipped,modules:chosen.map(module=>MODULES.indexOf(module)),
+   options:options.map(module=>MODULES.indexOf(module)),kills,shots,runTime,clock,shake,wave:{...wave},
+   stats:Object.fromEntries([...SAVED_NUMBERS,...SAVED_FLAGS].map(key=>[key,player[key]])),
+   zone:map.terrain?.indexOf(player.zone)??-1,rammed:enemyRefs(player.rammed),aim:{x:mouse.x,y:mouse.y},
+   loot:lootOrder.map(weaponId),giftDropped,enemies,bullets:liveBullets,shotLoot,particles,effects,
+   drops:drops.map(({kind,x,y,weapon})=>({kind,x,y,id:weapon&&weaponId(weapon)})),
+   silver:silverDrops,nav,navAt};
+  if(room>=0&&room<rooms.length)state.layout={walls:map.walls,terrain:map.terrain};
+  if(mode==='loadout'){
+   state.pendingRoom=pendingRoom;
+   state.loadout=Array.from({length:bagSize(player.level)},(_,i)=>$('weaponSlot'+i)?.value??'');
+  }
+  localStorage.setItem(CHECKPOINT_KEY,JSON.stringify(state));
+  claimCheckpoint=false;
+  return true;
+ }catch{return false;}
 }
 function clearCheckpoint(){
- try{localStorage.removeItem(CHECKPOINT_KEY);}catch{}
+ try{
+  const state=loadCheckpoint();
+  if(!state?.owner||state.owner===CHECKPOINT_OWNER)localStorage.removeItem(CHECKPOINT_KEY);
+ }catch{}
 }
 function updateCheckpointControl(){
  const state=mode==='menu'&&homeView==='office'?loadCheckpoint():null;
  $('officeSave').hidden=!state;
  if(!state)return;
  const theme=THEMES[themePosition(state.tag)];
- const position=state.room<0?dock.name:state.room===ROOM_COUNT?core.name:theme.rooms[state.room].name;
- $('checkpointText').textContent=`本局检查点 · ${position}${state.ready&&state.room>=0?'（已清房）':''}`;
+ const position=state.room<0?dock.name:state.room===theme.rooms.length?core.name:theme.rooms[state.room].name;
+ const detail=state.version===2
+  ?state.view==='loadout'?' · 战前配装':state.phase==='reward'?' · 待选模块':state.phase==='ready'&&state.room>=0?' · 已清房':
+   state.phase==='combat'&&state.room<theme.rooms.length?` · 第 ${state.wave.number}/${state.wave.count} 波`:''
+  :state.ready&&state.room>=0?' · 已清房':' · 进房检查点';
+ $('checkpointText').textContent=`本局存档 · ${position}${detail}`;
 }
 function resumeRun(){
  const state=loadCheckpoint();
  if(!state)return;
  profile=readProfile(profile);
- activeTheme=THEMES[themePosition(state.tag)];rooms=activeTheme.rooms;
+ activeTheme=THEMES[themePosition(state.tag)];rooms=activeTheme.rooms.slice();
  player=newPlayer(HEROES.find(hero=>hero.id===state.hero));
  for(const key of SAVED_NUMBERS)if(Number.isFinite(state.stats[key]))player[key]=state.stats[key];
  for(const key of SAVED_FLAGS)if(typeof state.stats[key]==='boolean')player[key]=state.stats[key];
@@ -1720,9 +2047,54 @@ function resumeRun(){
  lootOrder=Array.isArray(state.loot)?state.loot.map(weaponById).filter(Boolean):[];
  kills=Number.isSafeInteger(state.kills)?state.kills:0;shots=Number.isSafeInteger(state.shots)?state.shots:0;
  runTime=Number.isFinite(state.runTime)?state.runTime:0;
- initAudio();enterRoom(state.room,state);notice('已从本局检查点继续');
+ claimCheckpoint=true;
+ initAudio();
+ if(state.version===1){enterRoom(state.room,state);notice('已从进房检查点继续');return;}
+ room=state.room;phase=state.phase;mode='play';pendingRoom=null;
+ const layout=state.layout;
+ if(layout&&room>=0&&room<rooms.length&&Array.isArray(layout.walls)){
+  rooms[room]={...rooms[room],walls:layout.walls,terrain:layout.terrain??rooms[room].terrain};
+ }
+ map=room<0?dock:room===rooms.length?core:rooms[room];
+ clock=Number.isFinite(state.clock)?state.clock:0;shake=Number.isFinite(state.shake)?state.shake:0;
+ wave=state.wave;giftDropped=Boolean(state.giftDropped);
+ // Index references refer to the same enemy objects used by combat.
+ enemies=state.enemies;
+ const restoreRefs=ids=>new Set(Array.isArray(ids)?ids.map(id=>enemies[id]).filter(Boolean):[]);
+ player.rammed=restoreRefs(state.rammed);
+ player.zone=map.terrain?.[state.zone];
+ bullets=state.bullets.map(({hit,shot,...bullet})=>({...bullet,hit:restoreRefs(hit),loot:state.shotLoot[shot]}));
+ const points=value=>Array.isArray(value)?value.filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)):[];
+ drops=points(state.drops).map(({kind,x,y,id})=>({kind,x,y,weapon:weaponById(id)})).filter(d=>d.kind==='chest'||d.kind==='gift'||(d.kind==='weapon'&&d.weapon));
+ silverDrops=points(state.silver).filter(p=>Number.isSafeInteger(p.count)&&p.count>0);
+ particles=points(state.particles);effects=points(state.effects);
+ nav=Array.isArray(state.nav)&&state.nav.length===COL*ROW?state.nav:null;
+ navAt=nav&&Number.isFinite(state.navAt)?state.navAt:0;
+ options=Array.isArray(state.options)?state.options.map(index=>MODULES[index]).filter(Boolean):[];
+ if(Number.isFinite(state.aim?.x)&&Number.isFinite(state.aim?.y)){mouse.x=state.aim.x;mouse.y=state.aim.y;}
+ mouse.held=false;keys.clear();
+ if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
+ backdrop=makeBackdrop(map);$('shade').hidden=true;
+ if(phase==='reward'&&options.length){mode='upgrade';showUpgrade();}
+ else if(state.view==='loadout'&&phase==='ready'&&state.pendingRoom===room+1)queueRoom(state.pendingRoom,state.loadout);
+ else if(state.view==='bag'){mode='bag';showBag();}
+ updateHUD();saveCheckpoint();notice('已从中途存档继续');
+}
+function addSaveAndExit(){
+ $('menu').insertAdjacentHTML('beforeend','<button class="quiet pause-save" type="button" id="exitToOffice">保存并返回办公室</button><p id="checkpointError" aria-live="polite" hidden></p>');
+ $('exitToOffice').onclick=()=>{
+  if(saveCheckpoint()){
+   showHome();$('resumeRun').focus();
+  }
+  else{
+   const error=$('checkpointError');
+   error.textContent='存档未写入。请保留当前页面，确认浏览器允许保存进度。';error.hidden=false;
+  }
+ };
 }
 $('resumeRun').onclick=resumeRun;
+window.addEventListener('pagehide',()=>saveCheckpoint());
+window.addEventListener('storage',event=>{if(event.key===CHECKPOINT_KEY)updateCheckpointControl();});
 function tone(freq,dur=.07,type='square',volume=.045,end=freq*.55){
  if(muted||!audio||audio.state!=='running')return;
  const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime;
@@ -1863,7 +2235,7 @@ function musicVoice(freq,when,duration,shape,volume,end=freq){
 }
 function tickMusic(){
  if(musicMuted||audio?.state!=='running'||document.hidden)return;
- const now=audio.currentTime, scene=room===ROOM_COUNT&&mode==='play'?'boss':
+ const now=audio.currentTime, scene=enemies.some(e=>e.hp>0&&isBoss(e))&&mode==='play'?'boss':
   room>=0&&activeTheme&&!['menu','select','win','loss'].includes(mode)?activeTheme.tag:'office';
  const score=MUSIC_SEQUENCES[scene]??MUSIC_SEQUENCES.combat;
  if(!musicBus){
@@ -1901,9 +2273,9 @@ function updateHUD(){
  $('bag').disabled=mode!=='play'&&mode!=='bag';
  $('bagCount').textContent=`${player.bag.length}/${bagSize(player.level)}`;labelIcon('bag',`背包（B）· ${player.bag.length}/${bagSize(player.level)}`);
  $('pause').disabled=mode!=='play'&&mode!=='pause';
- const routeRow=(entry,i,number)=>`<div class="level ${i===room?'active':i<room?'done':''}"><b>${number}</b><span>${entry.name}</span></div>`;
- $('route').innerHTML=rooms.length?`${routeRow(dock,-1,'IN')}<div class="chapter-label">${themePosition(activeTheme.tag)+1}. ${activeTheme.name}</div>${rooms.map((entry,i)=>routeRow(entry,i,'0'+(i+1))).join('')}${isFinalTheme(activeTheme)?routeRow(core,ROOM_COUNT,'RX'):''}`:'<p class="weapon-desc">选择已解锁地图后显示检修路线。</p>';
- $('locationName').textContent=room>=0&&room<ROOM_COUNT?map.chapterName:room===ROOM_COUNT?core.name:'检修任务';
+ const routeRow=(entry,i,number)=>`<div class="level ${i===room?'active':i<room?'done':''}"><b>${number}</b><span>${entry.name}${entry!==core&&entry.bossId?` · ${ENEMY_TYPES[entry.bossId].rank==='mini'?'小首领':'地图首领'}`:''}</span></div>`;
+ $('route').innerHTML=rooms.length?`${routeRow(dock,-1,'IN')}<div class="chapter-label">${themePosition(activeTheme.tag)+1}. ${activeTheme.name}</div>${rooms.map((entry,i)=>routeRow(entry,i,'0'+(i+1))).join('')}${isFinalTheme(activeTheme)?routeRow(core,rooms.length,'RX'):''}`:'<p class="weapon-desc">选择已解锁地图后显示检修路线。</p>';
+ $('locationName').textContent=room>=0&&room<rooms.length?map.chapterName:isCoreRoom()?core.name:'检修任务';
  $('weaponName').textContent=weaponDisplayName(player.weapon);
  $('weaponDesc').textContent=player.weapon.desc;
  renderWeaponStats(player);
@@ -1930,8 +2302,11 @@ function updateHUD(){
  }
  const remaining=enemies.filter(e=>e.hp>0).length;
  const gift=drops.some(d=>d.kind==='gift');
- const next=phase==='combat'?(room===ROOM_COUNT?'躲开机械臂的预警区域，摧毁中央守卫。':`第 ${wave.number}/${wave.count} 波 · 本房剩余 ${remaining+wave.left} 台`):phase==='reward'?'从三项模块中选择一项。':drops.length?'靠近'+(gift?'礼物或补给':'补给')+'按 E 互动，或前往右侧舱门。':'靠近右侧舱门，按 E 进入下一间。';
- $('objective').textContent=['menu','select'].includes(mode)?'通关当前地图的三个子关，解锁下一张。':mode==='win'?'地图已通关，武器收藏已保存。':mode==='loss'?'检修中断，可返回办公室。':next;
+ const boss=enemies.find(e=>e.hp>0&&isBoss(e));
+ const waveStatus=`第 ${wave.number}/${wave.count} 波 · 本房剩余 ${remaining+wave.left} 个敌人`;
+ const combat=isCoreRoom()?'躲开机械臂的预警区域，摧毁中央守卫。':boss?`${ENEMY_TYPES[boss.type].name} 已登场 · ${waveStatus}`:waveStatus;
+ const next=phase==='combat'?combat:phase==='reward'?'从三项模块中选择一项。':drops.length?'靠近'+(gift?'礼物或补给':'补给')+'按 E 互动，或前往右侧舱门。':'靠近右侧舱门，按 E 进入下一间。';
+ $('objective').textContent=['menu','select'].includes(mode)?'通关当前地图，解锁下一张。':mode==='win'?'地图已通关，武器收藏已保存。':mode==='loss'?'检修中断，可返回办公室。':next;
 }
 function notice(message){$('toast').textContent=message;$('toast').hidden=false;toastUntil=clock+2.1;}
 function gameOverlay(tag,title,body,button,action){
@@ -1963,7 +2338,7 @@ function showThemePicker(){
   if(!theme)return;
   const specialist=HEROES.find(hero=>hero.theme===theme.tag);
   const available=mapAvailable(profile,i);
-  $('themePreview').textContent=`${theme.rooms.map(entry=>entry.name).join(' · ')} / 特色武器：${signatureFor(theme.tag).name} / 适配英雄：${specialist.name}。${ADAPTATIONS[theme.tag].desc}`;
+  $('themePreview').textContent=`${theme.rooms.length} 个战斗房 · 单房最多 ${Math.max(...theme.rooms.map(entry=>entry.waves))} 波 / ${theme.rooms.map(entry=>entry.name).join(' · ')} / 特色武器：${signatureFor(theme.tag).name} / 适配英雄：${specialist.name}。${ADAPTATIONS[theme.tag].desc}`;
   $('mapPermit').hidden=available;
   $('beginShift').hidden=!available;
   $('beginShift').disabled=!available;
@@ -1992,31 +2367,32 @@ function begin(tag){
  activeTheme=THEMES[index];
  rooms=activeTheme.rooms;
  lootOrder=shuffle(WEAPONS.filter(w=>!w.theme));
- kills=0;shots=0;chosen=[];runTime=0;player=newPlayer(HEROES.find(hero=>hero.id===profile.selected));mouse.held=false;
+ kills=0;shots=0;chosen=[];runTime=0;claimCheckpoint=true;player=newPlayer(HEROES.find(hero=>hero.id===profile.selected));mouse.held=false;
  enterRoom(-1);
  return true;
 }
-function queueRoom(index){
- if(index===ROOM_COUNT&&!isFinalTheme(activeTheme)){end(true);return;}
+function queueRoom(index,draft=null){
+ if(index===rooms.length&&!isFinalTheme(activeTheme)){end(true);return;}
  pendingRoom=index;mode='loadout';keys.clear();mouse.held=false;
  profile=readProfile(profile);
  const owned=ownedWeaponIds(profile);
  const current=[weaponId(player.weapon),...player.bag.map(weaponId)];
  const defaults=[...new Set(index===0&&profile.loadout.length?[...profile.loadout,...current]:current)].filter(id=>owned.has(id)).slice(0,bagSize(player.level));
  $('menu').className='menu compact';
- const target=index===ROOM_COUNT?core:rooms[index];
+ const target=isCoreRoom(index)?core:rooms[index];
  const weaponOptions=WEAPONS.filter(w=>owned.has(weaponId(w)))
   .map(w=>`<option value="${weaponId(w)}">${weaponDisplayName(w)}</option>`).join('');
  $('menu').innerHTML=`<div class="kicker">MISSION LOADOUT</div><h2>配置本关武器</h2><p>${target.name} · 一号位必选，开局默认装备。本英雄最多可携带 ${bagSize(player.level)} 把。</p><div class="loadout-grid">${Array.from({length:bagSize(player.level)},(_,i)=>`<label for="weaponSlot${i}">武器位 ${i+1}<canvas id="loadout-icon-${i}" class="weapon-thumb" width="96" height="46" aria-hidden="true"></canvas><select id="weaponSlot${i}" class="loadout-select">${i?'<option value="">留空</option>':''}${weaponOptions}</select></label>`).join('')}</div><p id="loadoutStatus" class="loadout-status" aria-live="polite"></p><button class="primary" id="confirmLoadout">带上武器出发</button><button class="quiet loadout-back" id="cancelLoadout">返回当前房间</button>`;
  for(let i=0;i<bagSize(player.level);i++){
   const slot=$('weaponSlot'+i);
-  slot.value=defaults[i]??'';
-  slot.onchange=()=>drawWeaponThumbnail($('loadout-icon-'+i),weaponById(slot.value));
-  slot.onchange();
+  const saved=draft?.[i];
+  slot.value=(saved===''&&i>0||owned.has(saved))?saved:defaults[i]??'';
+  const repaint=()=>drawWeaponThumbnail($('loadout-icon-'+i),weaponById(slot.value));
+  repaint();slot.onchange=()=>{repaint();saveCheckpoint();};
  }
  $('confirmLoadout').onclick=confirmLoadout;
- $('cancelLoadout').onclick=cancelLoadout;
- $('shade').hidden=false;updateHUD();
+ $('cancelLoadout').onclick=cancelLoadout;addSaveAndExit();
+ $('shade').hidden=false;updateHUD();saveCheckpoint();
 }
 function confirmLoadout(){
  if(mode!=='loadout')return;
@@ -2036,7 +2412,7 @@ function cancelLoadout(){
  if(mode!=='loadout')return;
  pendingRoom=null;mode='play';$('shade').hidden=true;
  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
- updateHUD();
+ updateHUD();saveCheckpoint();
 }
 function clearActiveTheme(){
  const i=themePosition(activeTheme.tag);
@@ -2051,7 +2427,7 @@ function clearActiveTheme(){
  if(next)queueUnlocks([{kind:'map',id:next.tag}]);
 }
 function enterRoom(index,state=null){
- room=index;map=index<0?dock:index===ROOM_COUNT?core:rooms[index];
+ room=index;map=index<0?dock:isCoreRoom(index)?core:rooms[index];
  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
  mode='play';phase=index<0||state?.ready?'ready':'combat';player.x=76;player.y=200;player.dash=0;player.dashLeft=0;player.stepDistance=0;player.inv=.45;player.zone=null;player.zoneTime=0;player.exposure=0;player.terrainHit=0;player.terrainCharge=activeAdaptation(player)?.charge??0;player.slideX=0;player.slideY=0;if(!state)player.shield=player.shield||player.armor;player.shot=.12;
  enemies=[];bullets=[];particles=[];effects=[];drops=[];silverDrops=[];options=[];giftDropped=false;mouse.held=false;shake=0;
@@ -2060,38 +2436,49 @@ function enterRoom(index,state=null){
   drops=points(state.drops).map(({kind,x,y,id})=>({kind,x,y,weapon:weaponById(id)})).filter(d=>d.kind==='chest'||d.kind==='gift'||(d.kind==='weapon'&&d.weapon));
   silverDrops=points(state.silver).filter(p=>Number.isSafeInteger(p.count)&&p.count>0);
   giftDropped=Boolean(state.giftDropped);
- }else if(index===ROOM_COUNT){
-  enemies=[{type:'boss',x:458,y:197,r:34,hp:780,maxHp:780,cd:1.3,attack:0,flash:0,slow:0,t:0}];
+ }else if(isCoreRoom()){
+  enemies=[spawnBoss('boss')];
   recordMonsters(['boss']);
- }
- else if(index>=0){
-  const total=10+index*5+Math.floor(themePosition(activeTheme.tag)/7)*5;
-  wave={total,left:total,count:Math.ceil(total/8),number:0,readyIn:0};
+ }else if(index>=0){
+  wave={total:map.enemyCount,left:map.enemyCount,count:map.waves,number:0,readyIn:0};
   startWave();
  }
  backdrop=makeBackdrop(map);$('shade').hidden=true;saveCheckpoint();updateHUD();
- if(index===ROOM_COUNT)notice('警告 · 反应堆守卫已启动');
+ if(isCoreRoom())notice('警告 · 反应堆守卫已启动');
  else if(index<0)notice('靠近右侧舱门后按 E');
 }
 function startWave(){
  const count=Math.ceil(wave.left/(wave.count-wave.number));
  wave.number++;wave.left-=count;
- enemies=[];
+ const bossId=wave.number===wave.count?map.bossId:null;
+ enemies=bossId?[spawnBoss(bossId)]:[];
  const types=shuffle(map.roster).slice(0,3);
- for(let i=0;i<count;i++){
+ for(let i=enemies.length;i<count;i++){
   const type=types[i]||map.roster[Math.floor(rand(0,map.roster.length))], spec=ENEMY_TYPES[type];
   const elite=room>0&&Math.random()<.055+room*.045?ELITES[Math.floor(rand(0,ELITES.length))]:null;
   const hp=Math.round((spec.hp+room*3)*(elite?.hp??1));
   enemies.push({...spawnEnemy(),type,elite,r:spec.r,hp,maxHp:hp,cd:rand(.8,1.7),flash:0,slow:0,t:0,a:Math.PI,orbit:Math.random()<.5?-1:1});
  }
  recordMonsters(enemies.map(e=>e.type));
- updateHUD();notice(`${map.chapterName||map.name} · ${map.name} · 第 ${wave.number}/${wave.count} 波`);
+ updateHUD();
+ if(bossId)notice(`警告 · ${ENEMY_TYPES[bossId].rank==='mini'?'小首领':'地图首领'} ${ENEMY_TYPES[bossId].name}`);
+ else notice(`${map.name} · 第 ${wave.number}/${wave.count} 波`);
+}
+function spawnBoss(type){
+ const spec=ENEMY_TYPES[type];
+ const points=[[458,197],[425,195],[509,196],[483,245],[472,133],[405,236],[527,127],[536,284]];
+ const open=([x,y])=>!blocked({x,y,r:spec.r})&&!zoneAt({x,y});
+ const preferred=points.find(point=>open(point)&&Math.hypot(point[0]-player.x,point[1]-player.y)>135);
+ const safe=preferred??Array.from({length:COL*ROW},(_,i)=>[cellX(i),cellY(i)])
+  .filter(open).sort(([ax,ay],[bx,by])=>Math.hypot(bx-player.x,by-player.y)-Math.hypot(ax-player.x,ay-player.y))[0]??[458,197];
+ const [x,y]=safe;
+ return {type,x,y,r:spec.r,hp:spec.hp,maxHp:spec.hp,cd:1.15,attack:0,flash:0,slow:0,t:0,a:Math.PI};
 }
 function spawnEnemy(){
  for(const clearance of [108,71,36]){
   for(let tries=0;tries<95;tries++){
    const p={x:rand(122,578),y:rand(62,337),r:17};
-   if(dist(player,p)>clearance&&!blocked(p)&&enemies.every(e=>dist(e,p)>39))return p;
+   if(dist(player,p)>clearance&&!blocked(p)&&enemies.every(e=>dist(e,p)>e.r+22))return p;
   }
  }
  const safe=Array.from({length:COL*ROW},(_,i)=>({x:cellX(i),y:cellY(i),r:17})).filter(p=>!blocked(p));
@@ -2108,9 +2495,8 @@ function end(win){
 }
 function togglePause(){
  if(mode==='play'){
-  mode='pause';mouse.held=false;keys.clear();gameOverlay('SHIFT PAUSED','检修暂停','中途退出会从进房时继续，已清房并选过模块的房间会保留。','继续检修',togglePause);
-  $('menu').insertAdjacentHTML('beforeend','<button class="quiet pause-save" type="button" id="exitToOffice">存档并回办公室</button>');
-  $('exitToOffice').onclick=()=>{if(phase==='ready')saveCheckpoint();showHome();};
+  mode='pause';mouse.held=false;keys.clear();gameOverlay('SHIFT PAUSED','检修暂停','保存后可以从当前位置继续本局。','继续检修',togglePause);
+  addSaveAndExit();
  }else if(mode==='pause'){mode='play';$('shade').hidden=true;if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();}
  updateHUD();
 }
@@ -2118,10 +2504,13 @@ $('start').onclick=showThemePicker;$('pause').onclick=togglePause;
 function askUpgrade(){
  player.hp=Math.min(player.maxHp,player.hp+1);
  phase='reward';mode='upgrade';mouse.held=false;bullets=[];options=shuffle(MODULES.filter(u=>(!u.once||!chosen.includes(u))&&(!u.available||u.available(player)))).slice(0,3);
+ showUpgrade();updateHUD();saveCheckpoint();tone(570,.2,'triangle',.09,880);
+}
+function showUpgrade(){
  $('menu').className='menu compact';
  $('menu').innerHTML=`<div class="kicker">ROOM SECURED</div><h2>装配检修模块</h2><p>清房后自动修复 1 格生命。选择一项本轮生效的模块。</p><div class="cards">${options.map((u,i)=>`<button class="card" data-up="${i}"><b>[${i+1}]</b><strong>${u.name}</strong><small>${u.desc}</small></button>`).join('')}</div>`;
  $('menu').querySelectorAll('[data-up]').forEach(button=>button.onclick=()=>takeUpgrade(Number(button.dataset.up)));
- $('shade').hidden=false;updateHUD();tone(570,.2,'triangle',.09,880);
+ addSaveAndExit();$('shade').hidden=false;
 }
 function takeUpgrade(i){
  const module=options[i];if(mode!=='upgrade'||!module)return;
@@ -2240,7 +2629,11 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>{keys.clear();mouse.held=false;});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='combat'&&mode==='play'&&!revealQueue.length)togglePause();});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)return;
+ if(phase==='combat'&&mode==='play'&&!revealQueue.length)togglePause();
+ saveCheckpoint();
+});
 function aim(e){
  const r=canvas.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;
 }
@@ -2354,8 +2747,9 @@ function shoot(){
  const pitch={pulse:560,scatter:143,bounce:870,rail:420,smg:330,blast:155,ice:690,arc:895,saw:240}[w.kind];
  tone(pitch,.066,w.kind==='rail'?'sawtooth':'square',.032,pitch*.47);
 }
-function enemyShot(e,a,speed=160){
- bullet(e.x+Math.cos(a)*(e.r+2),e.y+Math.sin(a)*(e.r+2),a,speed*(1+Math.min(room,5)*.019)*(e.elite?.bullet??1),{hostile:true,r:4,color:e.elite?.short==='强'?'#ffcb8c':'#ff947c',ttl:4});
+function enemyShot(e,a,speed=160,variant={}){
+ const color=e.elite?.short==='强'?'#ffcb8c':variant.color??'#ff947c';
+ bullet(e.x+Math.cos(a)*(e.r+2),e.y+Math.sin(a)*(e.r+2),a,speed*(1+Math.min(room,5)*.019)*(e.elite?.bullet??1),{hostile:true,r:4,ttl:4,...variant,color});
  tone(180,.065,'triangle',.027,105);
 }
 function hit(e,amount,projectile){
@@ -2366,17 +2760,18 @@ function hit(e,amount,projectile){
    amount*=.45;e.blockFlash=.17;burst(e.x,e.y,'#9ddaff',4,60);
   }
  }
- e.hp-=amount;e.flash=.10;burst(e.x,e.y,e.type==='boss'?'#ffba8b':'#f5df99',4,80);
+ const boss=isBoss(e);
+ e.hp-=amount;e.flash=.10;burst(e.x,e.y,boss?'#ffba8b':'#f5df99',4,80);
  if(e.hp<=0){
-  if(e.type!=='boss'&&!giftDropped&&Math.random()<.21){
+  if(!boss&&!giftDropped&&Math.random()<.21){
    placeDrop({kind:'gift'},e);giftDropped=drops.some(d=>d.kind==='gift');
   }
   kills++;
   editProfile(data=>{data.kills++;if(data.kills%KILLS_PER_COIN===0)data.gold++;});
-  shake=Math.max(shake,e.type==='boss'?12:4);
-  burst(e.x,e.y,'#ffc183',e.type==='boss'?66:19,e.type==='boss'?210:145);
-  effects.push({type:'ring',x:e.x,y:e.y,r:e.type==='boss'?106:28,time:.4,max:.4,color:'#ffc183'});
-  if(player.leech&&e.type!=='boss'&&kills%3===0&&player.hp<player.maxHp){player.hp++;notice('焊接回路 · 修复 1 格');}
+  shake=Math.max(shake,boss?12:4);
+  burst(e.x,e.y,'#ffc183',boss?66:19,boss?210:145);
+  effects.push({type:'ring',x:e.x,y:e.y,r:boss?106:28,time:.4,max:.4,color:'#ffc183'});
+  if(player.leech&&!boss&&kills%3===0&&player.hp<player.maxHp){player.hp++;notice('焊接回路 · 修复 1 格');}
   updateHUD();tone(270,.13,'triangle',.052,65);
  }
 }
@@ -2391,7 +2786,7 @@ function hurt(amount=1){
    effects.push({type:'ring',x:player.x,y:player.y,r:86,time:.35,max:.35,color:'#a9eaff'});
    for(const e of enemies)if(e.hp>0&&dist(e,player)<86){
     const a=Math.atan2(e.y-player.y,e.x-player.x);hit(e,18);
-    if(e.type!=='boss')for(let i=0;i<8;i++)move(e,Math.cos(a)*4,Math.sin(a)*4);
+    if(!isBoss(e))for(let i=0;i<8;i++)move(e,Math.cos(a)*4,Math.sin(a)*4);
    }
   }
  }
@@ -2455,105 +2850,204 @@ function updateBullets(dt){
  }
  bullets=bullets.filter(b=>b.ttl>0).slice(-360);
 }
+function bossEnraged(e){
+ return ENEMY_TYPES[e.type].rank==='major'&&e.hp<=e.maxHp*.45;
+}
+function bossShotAngles(e){
+ const spec=ENEMY_TYPES[e.type], major=spec.rank==='major', enraged=bossEnraged(e);
+ if(e.pattern==='fan'){
+  const pairs=enraged?4:major?3:2;
+  return Array.from({length:pairs*2+1},(_,i)=>e.aim+(i-pairs)*.135);
+ }
+ const slots=enraged?16:major?14:11;
+ return Array.from({length:slots},(_,i)=>i).filter(i=>i!==0&&i!==1&&i!==Math.floor(slots/2))
+  .map(i=>e.aim+i*TAU/slots);
+}
+function bossBeamReach(e){
+ const ux=Math.cos(e.aim), uy=Math.sin(e.aim);
+ let length=6;
+ while(length<800&&!blocked({x:e.x+ux*length,y:e.y+uy*length,r:1}))length+=6;
+ return length-6;
+}
 function bossAI(e,dt,a){
- e.a=a;
- if(e.beam>0)e.beam-=dt;
+ const spec=ENEMY_TYPES[e.type], major=spec.rank==='major';
+ e.a=a;e.flash=Math.max(0,e.flash-dt);
+ e.beam=Math.max(0,(e.beam??0)-dt);
  if(e.t>0){
   e.t-=dt;
-  if(e.t<=0){
-   if(e.attack%2===1){
-    e.beam=.27;shake=7;
-    const dx=player.x-e.x,dy=player.y-e.y,ux=Math.cos(e.aim),uy=Math.sin(e.aim);
-    if(dx*ux+dy*uy>-8&&Math.abs(dx*uy-dy*ux)<34)hurt();
-    tone(96,.23,'sawtooth',.11,40);
-   }else{
-    for(let i=0;i<12;i++)if(i!==0&&i!==1&&i!==6&&i!==7)enemyShot(e,e.aim+i*TAU/12,174);
-    effects.push({type:'ring',x:e.x,y:e.y,r:76,time:.35,max:.35,color:'#ffa278'});
-   }
-   e.cd=e.hp<e.maxHp/2?1.02:1.46;
+  if(e.t>0)return;
+  if(e.pattern==='beam'){
+   e.beam=.27;shake=major?7:4;
+   const dx=player.x-e.x,dy=player.y-e.y,ux=Math.cos(e.aim),uy=Math.sin(e.aim);
+   const along=dx*ux+dy*uy;
+   if(along>-6&&along<e.reach+player.r&&Math.abs(dx*uy-dy*ux)<e.attackRadius&&clearLine(e.x,e.y,player.x,player.y,1))hurt();
+   tone(96,.23,'sawtooth',.11,40);
+  }else if(e.pattern==='ground'){
+   effects.push({type:'ring',x:e.impactX,y:e.impactY,r:e.attackRadius,time:.38,max:.38,color:spec.color});
+   burst(e.impactX,e.impactY,spec.color,20,105);
+   if(Math.hypot(player.x-e.impactX,player.y-e.impactY)<e.attackRadius)hurt();
+   tone(130,.15,'triangle',.08,54);
+  }else{
+   for(const angle of bossShotAngles(e))enemyShot(e,angle,major?174:150);
+   effects.push({type:'ring',x:e.x,y:e.y,r:60,time:.3,max:.3,color:spec.color});
   }
+  e.cd=bossEnraged(e)?.94:major?1.27:1.62;
   return;
  }
  e.cd-=dt;
- if(e.cd<=0){e.attack++;e.aim=e.attack%2===1?a:a-Math.PI/12;e.t=e.wind=e.attack%2===1?.82:.69;tone(275,.12,'triangle',.072,420);}
+ if(e.cd>0)return;
+ e.pattern=spec.patterns[e.attack++%spec.patterns.length];
+ e.aim=e.pattern==='radial'?a-.18:a;
+ if(e.pattern==='beam'){
+  e.attackRadius=major?32:21;
+  e.reach=bossBeamReach(e);
+ }
+ if(e.pattern==='ground'){
+  e.impactX=player.x;e.impactY=player.y;e.attackRadius=bossEnraged(e)?65:major?57:43;
+ }
+ e.t=e.wind=e.pattern==='ground'?.88:e.pattern==='beam'?.84:.66;
+ tone(e.pattern==='ground'?225:275,.12,'triangle',.072,420);
+}
+const FAUNA_ATTACKS={
+ aimed:{reach:238,wind:.42,cooldown:1.39,speed:177,color:'#ffb890'},
+ echo:{reach:217,wind:.46,cooldown:1.54,speed:172,color:'#e6b7ff'},
+ spread:{reach:235,wind:.54,cooldown:1.72,speed:174,color:'#ffc997'},
+ wide:{reach:225,wind:.64,cooldown:2.03,speed:155,color:'#ffd9a6'},
+ cross:{reach:190,wind:.59,cooldown:1.97,speed:162,color:'#9fe9ff'},
+ ring:{reach:170,wind:.68,cooldown:2.25,speed:139,color:'#d3c2ff'},
+ bank:{reach:235,wind:.50,cooldown:1.87,speed:207,color:'#adf1f7'},
+ beam:{reach:221,wind:.74,cooldown:2.35,color:'#ff9ddd',width:10},
+ shock:{reach:61,wind:.63,cooldown:2.4,color:'#ffce7c'},
+ swipe:{reach:53,wind:.45,cooldown:1.66,color:'#ffb483',arc:.78},
+ pounce:{reach:125,wind:.46,cooldown:1.64,color:'#ffb4ad',speed:300,duration:.29}
+};
+const FAUNA_DEFAULT_ATTACKS={gunner:'aimed',drone:'echo',turret:'spread',medic:'aimed'};
+const CHARGE_DURATION=.38;
+const faunaAttack=(e,kind=behaviorOf(e))=>ENEMY_TYPES[e.type]?.attack??FAUNA_DEFAULT_ATTACKS[kind];
+function faunaShotAngles(attack,spec){
+ const fan=spec.fan??.22;
+ if(attack==='echo')return [-(spec.double??.15),spec.double??.15];
+ if(attack==='spread')return [-fan,0,fan];
+ if(attack==='wide')return [-fan*1.6,-fan*.8,0,fan*.8,fan*1.6];
+ if(attack==='cross')return [0,Math.PI/2,Math.PI,Math.PI*1.5];
+ if(attack==='ring')return Array.from({length:7},(_,i)=>(i-.5)*TAU/7);
+ return [0];
+}
+function faunaRayLength(e,angle,range,r=2){
+ const ux=Math.cos(angle),uy=Math.sin(angle);
+ let length=0;
+ while(length<range){
+  const next=Math.min(length+4,range);
+  if(blocked({x:e.x+ux*next,y:e.y+uy*next,r}))break;
+  length=next;
+ }
+ return length;
+}
+function faunaChargeSpec(e,attack){
+ const move=attack==='pounce'?FAUNA_ATTACKS.pounce:null;
+ return {speed:move?.speed??ENEMY_TYPES[e.type].chargeSpeed??305,duration:move?.duration??CHARGE_DURATION};
+}
+function releaseFaunaAttack(e,attack,move,spec){
+ const a=e.a, ux=Math.cos(a), uy=Math.sin(a);
+ if(attack==='pounce'){
+  e.charge=move.duration;
+ }else if(attack==='beam'){
+  const length=faunaRayLength(e,a,move.reach);
+  const dx=player.x-e.x,dy=player.y-e.y;
+  const forward=dx*ux+dy*uy, side=Math.abs(dx*uy-dy*ux);
+  effects.push({type:'trace',x:e.x,y:e.y,tx:e.x+ux*length,ty:e.y+uy*length,time:.22,max:.22,color:move.color});
+  if(forward>=0&&forward<length&&side<move.width&&clearLine(e.x,e.y,player.x,player.y,2))hurt();
+  tone(455,.18,'triangle',.055,120);
+ }else if(attack==='shock'||attack==='swipe'){
+  const dx=player.x-e.x,dy=player.y-e.y;
+  const reach=Math.hypot(dx,dy);
+  const inside=attack==='shock'||(dx*ux+dy*uy>=reach*Math.cos(move.arc));
+  if(inside&&reach<move.reach&&clearLine(e.x,e.y,player.x,player.y,2))hurt();
+  if(attack==='shock')effects.push({type:'ring',x:e.x,y:e.y,r:move.reach,time:.28,max:.28,color:move.color});
+  else for(const offset of [-.6,-.3,0,.3,.6])
+   burst(e.x+Math.cos(a+offset)*move.reach*.8,e.y+Math.sin(a+offset)*move.reach*.8,move.color,3,50);
+  tone(200,.09,'triangle',.06,80);
+ }else{
+  for(const offset of faunaShotAngles(attack,spec))
+   enemyShot(e,a+offset,move.speed,{color:move.color,r:attack==='ring'?3:4,bounce:attack==='bank'?1:0});
+ }
+ e.cd=move.cooldown;
 }
 function enemyAI(e,dt){
  const a=Math.atan2(player.y-e.y,player.x-e.x), d=dist(e,player), kind=behaviorOf(e);
  if(kind==='boss'){bossAI(e,dt,a);return;}
- e.flash=Math.max(0,e.flash-dt);e.slow=Math.max(0,e.slow-dt);
+ const spec=ENEMY_TYPES[e.type];
+ const attack=faunaAttack(e,kind), moveSpec=FAUNA_ATTACKS[attack];
+ e.flash=Math.max(0,e.flash-dt);e.slow=Math.max(0,e.slow-dt);e.cd-=dt;
  const step=dt*(e.slow>0?.53:1)*(1+room*.025)*(e.elite?.speed??1);
  e.blockFlash=Math.max(0,(e.blockFlash||0)-dt);
- if(['drone','turret','medic','bomber','guard'].includes(kind)){specialEnemy(e,kind,dt,step,a,d);return;}
- if(kind==='runner'){
-  e.a=a;pursue(e,a,((ENEMY_TYPES[e.type].speed??76)+room*4)*step);
- }else if(kind==='gunner'){
-  e.a=a;e.cd-=dt;
-  if(!clearLine(e.x,e.y,player.x,player.y,4)||d>235)pursue(e,a,65*step);
-  else if(d<118)move(e,-Math.cos(a)*63*step,-Math.sin(a)*63*step);
-  if(e.cd<=0&&clearLine(e.x,e.y,player.x,player.y,4)){enemyShot(e,a,158+room*8);e.cd=rand(1.18,1.75);}
- }else{
-  if(e.charge>0){e.charge-=dt;const hits=move(e,Math.cos(e.a)*(ENEMY_TYPES[e.type].chargeSpeed??305)*step,Math.sin(e.a)*(ENEMY_TYPES[e.type].chargeSpeed??305)*step);if(hits.some(Boolean))e.charge=0;}
-  else if(e.t>0){e.t-=dt;if(e.t<=0){e.charge=.38;e.cd=rand(1.1,1.7);}}
-  else {
-   e.a=a;e.cd-=dt;
-   if(e.cd<=0&&d<232&&clearLine(e.x,e.y,player.x,player.y,13)){e.t=.62;tone(225,.085,'triangle',.04,315);}
-   else pursue(e,a,68*step);
-  }
+ if(e.charge>0){
+  const {speed}=faunaChargeSpec(e,attack);
+  const amount=Math.min(e.charge,dt)*speed*step/dt;
+  e.charge=Math.max(0,e.charge-dt);
+  if(move(e,Math.cos(e.a)*amount,Math.sin(e.a)*amount).some(Boolean))e.charge=0;
+  return;
  }
-}
-function specialEnemy(e,kind,dt,step,a,d){
- const canSee=clearLine(e.x,e.y,player.x,player.y,4);
- e.cd-=dt;
+ if(moveSpec&&e.t>0){
+  e.t-=dt;
+  if(e.t<=0)releaseFaunaAttack(e,attack,moveSpec,spec);
+  return;
+ }
+ if(kind==='bomber'){
+  const radius=spec.blast??62;
+  const canSee=clearLine(e.x,e.y,player.x,player.y,4);
+  if(e.t>0){
+   e.t-=dt;
+   if(e.t<=0){
+    effects.push({type:'ring',x:e.x,y:e.y,r:radius,time:.32,max:.32,color:spec.color});
+    hit(e,e.hp);
+    if(d<radius&&canSee)hurt();
+   }
+  }else{
+   e.a=a;
+   if(d<radius+10&&canSee){e.t=.74;tone(340,.15,'square',.025,170);}
+   else pursue(e,a,96*step);
+  }
+  return;
+ }
+ if(kind==='charger'&&e.t>0){
+  e.t-=dt;
+  if(e.t<=0){e.charge=CHARGE_DURATION;e.cd=rand(1.1,1.7);}
+  return;
+ }
+ if(kind==='medic'&&e.cd<=0&&healFaunaAlly(e))return;
+
+ const visible=(moveSpec&&d<moveSpec.reach)||kind==='charger'||kind==='gunner'||kind==='drone'||kind==='medic';
+ const canSee=visible&&clearLine(e.x,e.y,player.x,player.y,kind==='charger'?e.r:4);
+ if(moveSpec&&e.cd<=0&&d<moveSpec.reach&&canSee){
+  e.a=a;e.t=moveSpec.wind;tone(295,.075,'triangle',.024,390);return;
+ }
  if(kind==='guard'){
   const delta=Math.atan2(Math.sin(a-e.a),Math.cos(a-e.a));
   e.a+=clamp(delta,-dt*2.35,dt*2.35);pursue(e,a,55*step);return;
  }
- if(kind==='turret'){
-  const spread=ENEMY_TYPES[e.type].fan??.22;
-  if(e.t>0){
-   e.t-=dt;
-   if(e.t<=0){for(const offset of [-spread,0,spread])enemyShot(e,e.a+offset,174);e.cd=1.65;}
-  }else{
-   e.a=a;
-   if(e.cd<=0&&canSee)e.t=.55;
-  }
-  return;
- }
  e.a=a;
- if(kind==='bomber'){
-  const radius=ENEMY_TYPES[e.type].blast??62;
-  if(e.t>0){
-   e.t-=dt;
-   if(e.t<=0){
-    effects.push({type:'ring',x:e.x,y:e.y,r:radius,time:.32,max:.32,color:ENEMY_TYPES[e.type].color});
-    hit(e,e.hp);
-    if(d<radius&&canSee)hurt();
-   }
-  }else if(d<radius+10&&canSee){e.t=.74;tone(340,.15,'square',.025,170);}
-  else pursue(e,a,96*step);
-  return;
+ if(kind==='runner'){
+  pursue(e,a,((spec.speed??76)+room*4)*step);
+ }else if(kind==='charger'){
+  if(e.cd<=0&&d<232&&canSee){e.t=.62;tone(225,.085,'triangle',.04,315);}
+  else pursue(e,a,68*step);
+ }else if(kind!=='turret'){
+  const distance=moveSpec?.reach??235;
+  if(!canSee||d>distance-12)pursue(e,a,75*step);
+  else if(kind==='drone'){
+   const heading=a+e.orbit*(d<125?1.95:1.33);
+   if(move(e,Math.cos(heading)*84*step,Math.sin(heading)*84*step).some(Boolean))e.orbit*=-1;
+  }else if(d<116)move(e,-Math.cos(a)*59*step,-Math.sin(a)*59*step);
  }
- if(kind==='medic'&&e.cd<=0){
-  const ally=enemies.find(other=>other!==e&&other.hp>0&&other.hp<other.maxHp&&dist(e,other)<145&&clearLine(e.x,e.y,other.x,other.y,3));
-  if(ally){
-   ally.hp=Math.min(ally.maxHp,ally.hp+13);e.cd=2.15;
-   effects.push({type:'arc',x:e.x,y:e.y,tx:ally.x,ty:ally.y,time:.32,max:.32,color:'#a7ffa5'});
-   burst(ally.x,ally.y,'#a7ffa5',5,46);return;
-  }
- }
- if(!canSee||d>230)pursue(e,a,75*step);
- else if(kind==='drone'){
-  const heading=a+e.orbit*(d<125?1.95:1.33);
-  if(move(e,Math.cos(heading)*84*step,Math.sin(heading)*84*step).some(Boolean))e.orbit*=-1;
- }else if(d<132)move(e,-Math.cos(a)*51*step,-Math.sin(a)*51*step);
- if(e.cd<=0&&canSee){
-  if(kind==='drone'){
-   const spread=ENEMY_TYPES[e.type].double??.075;
-   for(const offset of [-spread,spread])enemyShot(e,a+offset,163);
-  }
-  else enemyShot(e,a,137);
-  e.cd=kind==='drone'?1.65:2.25;
- }
+}
+function healFaunaAlly(e){
+ const ally=enemies.find(other=>other!==e&&other.hp>0&&other.hp<other.maxHp&&dist(e,other)<145&&clearLine(e.x,e.y,other.x,other.y,3));
+ if(!ally)return false;
+ ally.hp=Math.min(ally.maxHp,ally.hp+13);e.cd=2.15;
+ effects.push({type:'arc',x:e.x,y:e.y,tx:ally.x,ty:ally.y,time:.32,max:.32,color:'#a7ffa5'});
+ burst(ally.x,ally.y,'#a7ffa5',5,46);
+ return true;
 }
 function zoneAt(p){
  return map.terrain?.find(z=>p.x>=z.x&&p.x<z.x+z.w&&p.y>=z.y&&p.y<z.y+z.h);
@@ -2625,19 +3119,18 @@ function update(dt){
  collectSilver(dt);
  if(mouse.held&&p.shot<=0)shoot();
  if(phase==='combat'){
-  if(room!==ROOM_COUNT&&clock>=navAt){nav=navigation();navAt=clock+.20;}
+  if(!isCoreRoom()&&clock>=navAt){nav=navigation();navAt=clock+.20;}
   for(const e of enemies){
    if(e.hp<=0||mode!=='play')continue;
-   if(e.type==='boss')e.flash=Math.max(0,e.flash-dt);
    enemyAI(e,dt);
    if(dist(e,p)<e.r+p.r-1)hurt();
   }
  }
  if(mode==='play')updateBullets(dt);
  if(mode==='play'&&phase==='combat'&&enemies.every(e=>e.hp<=0)){
-  if(room===ROOM_COUNT){clearActiveTheme();end(true);}
+  if(isCoreRoom()){clearActiveTheme();end(true);}
   else if(!wave.left){
-   if(room===ROOM_COUNT-1&&!isFinalTheme(activeTheme))clearActiveTheme();
+   if(room===rooms.length-1&&!isFinalTheme(activeTheme))clearActiveTheme();
    askUpgrade();
   }
   else if(wave.readyIn<=0){
@@ -2908,9 +3401,9 @@ function door(c,open){
  rect(c,'#0b1416',603,170,26,60);rect(c,'#405350',605,172,13,56);
  rect(c,'#111d1f',608,178,11,44);rect(c,open?'#243d2f':'#3a2828',611,180,9,40);
  rect(c,color,611,183,3,34);rect(c,color,604,172,5,3);rect(c,color,604,225,5,3);
- if(open&&room<ROOM_COUNT){
+ if(open&&!isCoreRoom()){
   poly(c,color,[[596,195],[599,195],[604,200],[599,205],[596,205],[600,200]]);
-  if(player.x>568&&Math.abs(player.y-200)<48)drawPrompt(room===ROOM_COUNT-1&&!isFinalTheme(activeTheme)?'E 完成地图':'E 配置下关武器',569,164);
+  if(player.x>568&&Math.abs(player.y-200)<48)drawPrompt(room===rooms.length-1&&!isFinalTheme(activeTheme)?'E 完成地图':'E 配置下关武器',569,164);
  }else{
   rect(c,'#4c3933',614,190,9,5);rect(c,'#4c3933',614,205,9,5);
  }
@@ -2961,7 +3454,7 @@ function drawPlayer(p,showFlash=true){
 }
 function drawEnemy(e){
  const {x,y,type,flash}=e;
- if(type==='boss'){drawBoss(e);return;}
+ if(isBoss(e)){drawBoss(e);return;}
  const runner=type==='runner',gunner=type==='gunner',color=ENEMY_TYPES[type].color;
  if(ENEMY_TYPES[type].skin){drawThemeFauna(e,color,ENEMY_TYPES[type].skin);return;}
  if(ENEMY_TYPES[type].behavior){drawMutant(e,color);return;}
@@ -3054,6 +3547,19 @@ function drawSpecialEnemy(e,color){
 function drawBoss(e,paint=ctx){
  const ctx=paint;
  const {x,y}=e,a=e.t>0||e.beam>0?e.aim:e.a;
+ if(e.type!=='boss'){
+  const spec=ENEMY_TYPES[e.type], major=spec.rank==='major', glow=e.flash?'#fff0c9':spec.color;
+  ctx.save();ctx.translate(x,y);
+  ctx.beginPath();ctx.arc(0,0,e.r+5,0,TAU);
+  ctx.fillStyle='#0c141ccc';ctx.fill();ctx.lineWidth=major?2:1;ctx.strokeStyle=glow;ctx.stroke();
+  for(let i=0;i<(major?8:4);i++){
+   const angle=TAU*i/(major?8:4)+clock*.35;
+   rect(ctx,glow,Math.cos(angle)*(e.r+5)-2,Math.sin(angle)*(e.r+5)-1,4,3);
+  }
+  ctx.scale(major?1.75:1.28,major?1.75:1.28);
+  drawThemeFauna({...e,x:0,y:0,r:13},spec.color,spec.skin,ctx);
+  ctx.restore();return;
+ }
  rect(ctx,'#0b1013',x-33,y-24,66,53);
  poly(ctx,'#563e37',[[x-32,y-19],[x-20,y-31],[x+20,y-31],[x+32,y-19],[x+32,y+20],[x+20,y+29],[x-22,y+29],[x-32,y+20]]);
  rect(ctx,'#9f694f',x-21,y-28,42,7);
@@ -3064,43 +3570,80 @@ function drawBoss(e,paint=ctx){
  rect(ctx,'#252225',5,-10,34,20);rect(ctx,'#a16f59',8,-7,29,14);rect(ctx,'#daa27d',9,-7,24,3);rect(ctx,'#523e39',12,3,23,4);rect(ctx,'#33272d',34,-11,11,22);
  rect(ctx,'#ff9d73',40,-8,5,5);rect(ctx,'#ff9d73',40,3,5,5);ctx.restore();
 }
+function drawBossWarning(e){
+ if(e.t<=0&&!(e.beam>0))return;
+ const {color}=ENEMY_TYPES[e.type], progress=e.t>0?1-clamp(e.t/e.wind,0,1):1;
+ ctx.save();
+ if(e.pattern==='beam'){
+  const ux=Math.cos(e.aim), uy=Math.sin(e.aim), tx=e.x+ux*e.reach, ty=e.y+uy*e.reach;
+  ctx.globalAlpha=e.beam>0?.65+e.beam*.7:.18+progress*.27;
+  line(ctx,color,e.attackRadius*2,e.x,e.y,tx,ty);
+  ctx.globalAlpha=1;
+  if(e.beam>0)line(ctx,'#fff5d4',e.attackRadius*.66,e.x,e.y,tx,ty);
+  else{
+   ctx.setLineDash([6,5]);
+   for(const side of [-1,1]){
+    const offset=e.attackRadius*side;
+    line(ctx,color,1,e.x-uy*offset,e.y+ux*offset,tx-uy*offset,ty+ux*offset);
+   }
+  }
+ }else if(e.pattern==='ground'){
+  ctx.beginPath();ctx.arc(e.impactX,e.impactY,e.attackRadius,0,TAU);
+  ctx.fillStyle=color;ctx.globalAlpha=.14+progress*.18;ctx.fill();
+  ctx.globalAlpha=1;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.stroke();
+  ctx.setLineDash([]);ctx.beginPath();ctx.arc(e.impactX,e.impactY,2+progress*(e.attackRadius-2),0,TAU);ctx.stroke();
+ }else{
+  ctx.setLineDash([5,5]);ctx.globalAlpha=.61+progress*.28;
+  for(const angle of bossShotAngles(e))line(ctx,color,2,e.x,e.y,e.x+Math.cos(angle)*111,e.y+Math.sin(angle)*111);
+ }
+ ctx.restore();
+}
+function drawFaunaWarning(e,kind){
+ if(e.t<=0)return;
+ const spec=ENEMY_TYPES[e.type], attack=faunaAttack(e,kind), move=FAUNA_ATTACKS[attack], a=e.a;
+ const urgent=e.t<.20;
+ ctx.save();
+ ctx.setLineDash(urgent?[]:[4,5]);
+ if(kind==='charger'||attack==='pounce'){
+  const {speed,duration}=faunaChargeSpec(e,attack);
+  const scale=(e.slow>0?.53:1)*(1+room*.025)*(e.elite?.speed??1);
+  const length=faunaRayLength(e,a,speed*duration*scale,e.r);
+  const tx=e.x+Math.cos(a)*length,ty=e.y+Math.sin(a)*length;
+  ctx.globalAlpha=urgent?.36:.24;
+  ctx.setLineDash([]);line(ctx,'#fb8290',(e.r+player.r)*2-4,e.x,e.y,tx,ty);
+  ctx.globalAlpha=1;
+  ctx.setLineDash(urgent?[]:[4,5]);line(ctx,'#ffd1d1',2,e.x,e.y,tx,ty);
+ }else if(kind==='bomber'||attack==='shock'||attack==='swipe'){
+  const radius=kind==='bomber'?spec.blast??62:move.reach;
+  const sweep=attack==='swipe';
+  ctx.beginPath();
+  if(sweep)ctx.moveTo(e.x,e.y);
+  ctx.arc(e.x,e.y,radius,sweep?a-move.arc:0,sweep?a+move.arc:TAU);
+  if(sweep)ctx.closePath();
+  ctx.fillStyle=urgent?'#ff9f7255':'#ff9f7236';ctx.fill();
+  ctx.strokeStyle=kind==='bomber'?'#ffad8c':move.color;
+  ctx.lineWidth=urgent?2:1;ctx.stroke();
+ }else if(move){
+  for(const offset of faunaShotAngles(attack,spec)){
+   const direction=a+offset;
+   const length=faunaRayLength(e,direction,attack==='beam'?move.reach:100);
+   const tx=e.x+Math.cos(direction)*length,ty=e.y+Math.sin(direction)*length;
+   if(attack==='beam'){
+    ctx.globalAlpha=.28;ctx.setLineDash([]);line(ctx,move.color,move.width*2,e.x,e.y,tx,ty);
+    ctx.globalAlpha=1;ctx.setLineDash(urgent?[]:[4,5]);
+   }
+   line(ctx,move.color,urgent?2:1,e.x,e.y,tx,ty);
+   if(attack==='bank')rect(ctx,move.color,tx-2,ty-2,4,4);
+  }
+ }
+ ctx.restore();
+}
 function drawWarnings(){
  for(const e of enemies){
   if(e.hp<=0)continue;
   const kind=behaviorOf(e);
-  if(kind==='charger'&&e.t>0){
-   const ux=Math.cos(e.a),uy=Math.sin(e.a);let d=8;
-   while(d<(ENEMY_TYPES[e.type].chargeSpeed??305)*.38+6&&!blocked({x:e.x+ux*(d+4),y:e.y+uy*(d+4),r:e.r}))d+=4;
-   ctx.globalAlpha=.27+Math.sin(clock*26)*.07;line(ctx,'#fb9ba7',22,e.x,e.y,e.x+ux*d,e.y+uy*d);ctx.globalAlpha=1;
-   ctx.save();ctx.setLineDash([4,5]);line(ctx,'#ffbac4',1,e.x,e.y,e.x+ux*d,e.y+uy*d);ctx.restore();
-  }
-  if(kind==='bomber'&&e.t>0){
-   ctx.beginPath();ctx.arc(e.x,e.y,ENEMY_TYPES[e.type].blast??62,0,TAU);ctx.fillStyle=ENEMY_TYPES[e.type].color+'39';ctx.fill();
-   ctx.lineWidth=1;ctx.strokeStyle='#ffad8c';ctx.save();ctx.setLineDash([4,4]);ctx.stroke();ctx.restore();
-  }
-  if(kind==='turret'&&e.t>0){
-   ctx.save();ctx.setLineDash([4,5]);
-   const spread=ENEMY_TYPES[e.type].fan??.22;
-   for(const offset of [-spread,0,spread]){
-    const a=e.a+offset;line(ctx,'#fff08fa8',1,e.x,e.y,e.x+Math.cos(a)*95,e.y+Math.sin(a)*95);
-   }
-   ctx.restore();
-  }
-  if(e.type!=='boss')continue;
-  if((e.t>0&&e.attack%2===1)||e.beam>0){
-   const a=e.aim,ux=Math.cos(a),uy=Math.sin(a),tx=e.x+ux*800,ty=e.y+uy*800;
-   if(e.beam>0){ctx.globalAlpha=.55+e.beam;line(ctx,'#ff815f',64,e.x-ux*8,e.y-uy*8,tx,ty);line(ctx,'#ffe0ad',25,e.x,e.y,tx,ty);ctx.globalAlpha=1;}
-   else{
-    ctx.globalAlpha=.21+(.82-e.t)*.26;line(ctx,'#fa7e65',68,e.x-ux*8,e.y-uy*8,tx,ty);ctx.globalAlpha=1;
-    ctx.save();ctx.setLineDash([6,5]);
-    for(const offset of [-33,33])line(ctx,'#ffa58b',1,e.x-uy*offset,e.y+ux*offset,tx-uy*offset,ty+ux*offset);
-    ctx.restore();
-   }
-  }else if(e.t>0){
-   ctx.save();ctx.setLineDash([4,5]);
-   for(let i=0;i<12;i++)if(i!==0&&i!==1&&i!==6&&i!==7){const a=e.aim+i*TAU/12;line(ctx,'#ffad90ad',2,e.x,e.y,e.x+Math.cos(a)*108,e.y+Math.sin(a)*108);}
-   ctx.restore();
-  }
+  if(kind==='boss')drawBossWarning(e);
+  else drawFaunaWarning(e,kind);
  }
 }
 function drawPrompt(content,x,y){
@@ -3128,7 +3671,11 @@ function drawBullets(){
  for(const b of bullets){
   const a=Math.atan2(b.vy,b.vx);
   ctx.save();ctx.translate(Math.round(b.x),Math.round(b.y));ctx.rotate(b.kind==='saw'?clock*28:a);
-  if(b.hostile){rect(ctx,'#fb625f65',-7,-4,11,8);rect(ctx,'#ff927b',-4,-3,8,6);rect(ctx,'#fff0ad',-1,-1,4,2);}
+  if(b.hostile){
+   rect(ctx,b.color+'66',-b.r-4,-b.r,b.r*2+4,b.r*2);
+   rect(ctx,b.color,-b.r,-b.r+1,b.r*2,b.r*2-2);rect(ctx,'#fff7d9',-1,-1,3,2);
+   if(b.bounce>0)rect(ctx,'#d3fbff',-b.r-5,-1,2,2);
+  }
   else if(b.kind==='saw'){
    poly(ctx,b.color,[[-5,-4],[1,-6],[5,-4],[6,2],[3,6],[-3,5],[-6,1]]);
    rect(ctx,'#564831',-2,-2,4,4);
@@ -3149,7 +3696,9 @@ function drawEffects(dt){
  for(const e of effects){
   e.time-=dt;ctx.globalAlpha=clamp(e.time/e.max,0,1);ctx.strokeStyle=e.color;ctx.lineWidth=2;ctx.beginPath();
   if(e.type==='ring')ctx.arc(e.x,e.y,e.r*(1-ctx.globalAlpha*.83),0,TAU);
-  else {
+  else if(e.type==='trace'){
+   ctx.lineWidth=2+ctx.globalAlpha*11;ctx.moveTo(e.x,e.y);ctx.lineTo(e.tx,e.ty);
+  }else {
    ctx.moveTo(e.x,e.y);ctx.lineTo((e.x*2+e.tx)/3+5,(e.y*2+e.ty)/3-8);ctx.lineTo((e.x+e.tx*2)/3-5,(e.y+e.ty*2)/3+8);ctx.lineTo(e.tx,e.ty);
   }
   ctx.stroke();
@@ -3187,14 +3736,15 @@ function render(dt){
     ctx.fillStyle=e.elite.color;ctx.font='700 8px system-ui';ctx.textAlign='center';ctx.fillText(e.elite.short,e.x,e.y-20);
    }
   }
-  drawPlayer(player);drawBullets();drawEffects(['pause','upgrade','bag'].includes(mode)?0:dt);
+  drawPlayer(player);drawBullets();drawEffects(['pause','upgrade','bag','loadout'].includes(mode)?0:dt);
  }
  ctx.restore();ctx.restore();
- const boss=room===ROOM_COUNT&&enemies.find(e=>e.hp>0);
+ const boss=enemies.find(e=>e.hp>0&&isBoss(e));
  if(boss){
   rect(ctx,'#101719ea',197,8,246,25);rect(ctx,'#3d3030',207,25,226,3);
-  rect(ctx,'#fc9b75',207,25,Math.ceil(226*boss.hp/boss.maxHp),3);
-  ctx.font='700 9px system-ui';ctx.textAlign='center';ctx.fillStyle='#fbd7c9';ctx.fillText('失控维修机械臂',320,21);
+  const spec=ENEMY_TYPES[boss.type];
+  rect(ctx,spec.color,207,25,Math.ceil(226*boss.hp/boss.maxHp),3);
+  ctx.font='700 9px system-ui';ctx.textAlign='center';ctx.fillStyle='#fbd7c9';ctx.fillText(`${spec.rank==='mini'?'小首领':'首领'} · ${spec.name}`,320,21);
  }
  if(!demo&&mode==='play'){
   const x=Math.round(mouse.x),y=Math.round(mouse.y);
@@ -3396,8 +3946,8 @@ function queueUnlocks(entries,returnFocus=document.activeElement){
 }
 function unlockDetails({kind,id,level}){
  if(kind==='monster'){
-  const home=THEMES.find(theme=>theme.roster.includes(id));
-  return {title:monsterName(id),where:home?.name??core.name,description:MONSTER_ROLES[behaviorOf({type:id})]};
+  const home=THEMES.find(theme=>themeMonsters(theme).includes(id));
+  return {title:monsterName(id),where:home?.name??core.name,description:monsterDescription(id)};
  }
  if(kind==='weapon'||kind==='weapon-level'){
   const weapon=weaponById(id);
@@ -3476,7 +4026,7 @@ function frame(now){
  const dt=clamp((now-last)/1000,0,.034);last=now;
  const pausedForUnlock=revealQueue.length>0;
  if(!pausedForUnlock)clock+=dt;
- if(mode==='play'&&!pausedForUnlock)update(dt);
+ if(mode==='play'&&!pausedForUnlock){update(dt);if(runTime>=nextCheckpointAt)saveCheckpoint();}
  if(!$('toast').hidden&&clock>=toastUntil)$('toast').hidden=true;
  if(!$('coinFeedback').hidden&&clock>=coinFeedbackUntil)$('coinFeedback').hidden=true;
  if(mode!=='menu')render(revealQueue.length?0:dt);
