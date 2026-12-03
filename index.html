@@ -287,6 +287,25 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 .reveal-next:hover{background:#eefaf3;border-color:#eefaf3}
 .reveal-next:active{transform:translateY(2px);box-shadow:0 1px 0 var(--reveal-glow)}
 .reveal-next:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@keyframes hero-card-swoop{
+ 0%{opacity:0;transform:translateX(-84px) skewX(-9deg) scale(.94)}
+ 65%{opacity:1;transform:translateX(7px) skewX(1deg) scale(1.015)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes hero-art-ignite{
+ 0%{opacity:0;transform:translateX(-46px) scale(.9);filter:brightness(2.2)}
+ 55%{opacity:1;filter:brightness(1.4)}
+ 100%{opacity:1;transform:none;filter:drop-shadow(0 4px 0 #07191da0)}
+}
+@keyframes map-card-expand{
+ 0%{opacity:0;transform:translateY(22px) scale(.94,.18)}
+ 65%{opacity:1;transform:translateY(-3px) scale(1.008,1.02)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes map-art-sweep{
+ 0%{clip-path:inset(0 100% 0 0);filter:brightness(1.8)}
+ 100%{clip-path:inset(0);filter:brightness(1)}
+}
 @keyframes reveal-card-entry{
  from{opacity:0;transform:translateY(9px) scale(.985)}
  to{opacity:1;transform:translateY(0) scale(1)}
@@ -296,8 +315,12 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
  to{background-position:center 240%}
 }
 @media(prefers-reduced-motion:no-preference){
- #revealDialog[open] .reveal-card{animation:reveal-card-entry .24s ease-out both}
- #revealDialog[open] .reveal-visual::after{animation:reveal-card-scan .74s .12s ease-out both}
+ #revealDialog[open] .reveal-card.reveal-in{animation:reveal-card-entry .24s ease-out both}
+ #revealDialog[open] .reveal-in .reveal-visual::after{animation:reveal-card-scan .74s .12s ease-out both}
+ #revealDialog[open] .reveal-in[data-kind="hero"]{animation:hero-card-swoop .46s cubic-bezier(.18,.75,.26,1) both}
+ #revealDialog[open] .reveal-in[data-kind="hero"] canvas{animation:hero-art-ignite .54s .075s ease-out both}
+ #revealDialog[open] .reveal-in[data-kind="map"]{animation:map-card-expand .46s cubic-bezier(.18,.75,.26,1) both}
+ #revealDialog[open] .reveal-in[data-kind="map"] canvas{animation:map-art-sweep .6s .1s cubic-bezier(.18,.75,.26,1) both}
 }
 @media(max-width:420px){
  #revealDialog{width:calc(100% - 1rem);max-height:calc(100dvh - 1rem)}
@@ -3340,7 +3363,9 @@ function renderUnlock(){
  const entry=revealQueue[0];
  if(!entry)return;
  const {title,where,description}=unlockDetails(entry);
- $('revealCard').dataset.kind=entry.kind;
+ const card=$('revealCard');
+ card.classList.remove('reveal-in');
+ card.dataset.kind=entry.kind;
  $('revealType').textContent=REVEAL_LABELS[entry.kind];
  $('revealTitle').textContent=title;
  $('revealLocation').textContent=where;
@@ -3348,6 +3373,10 @@ function renderUnlock(){
  $('revealCount').textContent=`揭晓 ${revealsShown+1} / ${revealsShown+revealQueue.length}`;
  $('revealNext').textContent=revealQueue.length>1?'下一张':'继续';
  drawUnlockArt(entry);
+ // Commit the reset before replaying the entrance for a subsequent card.
+ void card.offsetWidth;
+ card.classList.add('reveal-in');
+ if(entry.kind==='hero'||entry.kind==='map')tone(170,.2,'triangle',.055,620);
  tone(510,.16,'triangle',.09,840);
  $('revealNext').focus();
 }
