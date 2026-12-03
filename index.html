@@ -21,18 +21,27 @@
 .hero-filter{font-size:13px;color:#b7cdc0}.hero-filter select{margin-left:5px;color:var(--white);background:#172925;border:1px solid #4b7058;padding:5px}.hero-card .hero-perk{font-size:12px;line-height:1.5;color:#c1efba;border-left:2px solid #668c6a;padding-left:6px}
 .monster-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0;margin:8px 0 12px;list-style:none}.monster-list li{display:grid;justify-items:center;align-content:start;gap:2px;padding:4px 3px;background:#172624;border:1px solid #31463f;text-align:center;color:#e0eee4;font-size:12px;overflow-wrap:anywhere}.monster-list canvas{width:48px;height:42px;image-rendering:pixelated}.bestiary{margin-top:16px;border:1px solid #3f5a51;background:#152321;padding:12px}.bestiary summary{font-weight:750;color:var(--mint);cursor:pointer}.bestiary-tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0;color:#b5cabe;font-size:14px}.bestiary-tools select{padding:6px;background:#172925;border:1px solid #4b7058;color:var(--white);font:inherit}.bestiary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px}.monster-entry{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;align-items:center;padding:8px;border:1px solid #39504a;background:#172624}.monster-entry canvas{width:52px;height:46px;image-rendering:pixelated;background:#111c20}.monster-entry h3{margin:0 0 3px;font-size:14px}.monster-entry p{margin:0;color:#abc1b6;font-size:12px;line-height:1.4}
 .weapon-stats{margin:10px 0 0;padding-top:7px;border-top:1px solid var(--edge);display:grid;gap:5px}.weapon-stats div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px;align-items:baseline;font-size:13px}.weapon-stats dt{color:#aabfb4}.weapon-stats dd{margin:0;text-align:right;color:#e0f7e3;font-weight:650;font-variant-numeric:tabular-nums}.weapon-stats small{display:block;color:#9fb8ad;font-size:11px;font-weight:400}
+.office-view{max-width:1100px;margin:auto}.office-view h1,.catalog-head h1{color:#edfbef;font-size:clamp(25px,4vw,42px);letter-spacing:.07em;line-height:1.15;margin:0 0 14px}.office-room{position:relative;aspect-ratio:640/392;overflow:hidden;border:1px solid #3b655a;background:#0c1518;box-shadow:0 18px 70px #0007}.office-room canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.office-door{position:absolute;transform:translate(-50%,-50%);border:1px solid var(--door-color);padding:clamp(5px,1vw,11px) clamp(5px,1.2vw,15px);font-size:clamp(11px,1.7vw,17px);color:#eefbf5;background:#141e21ee;box-shadow:0 3px 0 #080f15,0 0 14px color-mix(in srgb,var(--door-color) 50%,transparent);white-space:nowrap;transition:background .12s,color .12s}.office-door:hover,.office-door:focus-visible{background:var(--door-color);color:#10201a}.door-north{left:50%;top:15%;--door-color:#8bdce6}.door-west{left:14%;top:50%;--door-color:#d9b5fa}.door-south{left:50%;top:86%;--door-color:#ebc487}.door-east{left:86%;top:50%;--door-color:#a7eba4}.catalog-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.catalog-head span{color:#b7cfc4}.monster-group{margin:15px 0 23px}.monster-group h2{margin:0 0 8px;font-size:15px;color:#a6d4be}.monster-entry.undiscovered{filter:grayscale(1);background:#222625;border-color:#474e4c}.monster-entry .monster-lock{color:#bbc4c0}.bestiary-tools{margin-bottom:16px}#armoryView .armory{margin-top:0}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="top"><div class="identity"><div class="brand-icon" aria-hidden="true">▣</div><div><strong>夜班维修员</strong><small>NIGHTSHIFT WORKS</small></div></div><div class="top-right"><div class="header-money" id="headerMoney" aria-label="金币和银币"></div><button class="quiet" id="homeNav" type="button">主页</button><button class="quiet" id="sound" type="button" aria-pressed="false">音效 · 开</button><button class="quiet" id="bag" type="button" disabled>背包 B</button><button class="quiet" id="pause" type="button" disabled>暂停 Esc</button></div></header>
 <main class="home" id="homeScreen">
-<div class="home-banner"><div><h1>夜班维修员</h1><p>挑选英雄和武器，按顺序解锁主题地图。</p></div><button type="button" class="primary" id="start">选择地图</button></div>
-<details id="armory" class="armory"><summary>永久武器库与商店 <span id="armoryCount"></span></summary><label for="shopTheme">选择武器来源</label><select id="shopTheme"></select><div id="armoryList" class="armory-list"></div><p id="armoryFeedback" aria-live="polite"></p></details>
-<details id="bestiary" class="bestiary"><summary>怪物图鉴</summary><div class="bestiary-tools"><label for="bestiaryTheme">地图主题</label><select id="bestiaryTheme"></select><span id="bestiaryCount"></span></div><div id="bestiaryGrid" class="bestiary-grid"></div></details>
-<div class="home-bar"><h2>英雄档案</h2><label class="hero-filter">按主题查找 <select id="heroThemeFilter" aria-label="按主题筛选英雄"></select></label><div class="wallet"><b id="goldCount"></b><b class="silver-count" id="silverCount"></b><button class="quiet" id="exchange" type="button">50 银币换 1 金币</button></div></div>
+<section id="officeView" class="office-view" aria-labelledby="officeTitle">
+<h1 id="officeTitle">维修员办公室</h1>
+<div class="office-room"><canvas id="officeCanvas" width="640" height="392" aria-hidden="true"></canvas>
+<button type="button" class="office-door door-north" id="monsterDoor"><b>怪物图鉴</b></button>
+<button type="button" class="office-door door-west" id="heroDoor"><b>英雄图鉴</b></button>
+<button type="button" class="office-door door-south" id="armoryDoor"><b>永久武器库</b></button>
+<button type="button" class="office-door door-east" id="start"><b>进入挑战</b></button>
+</div>
+</section>
+<section id="armoryView" hidden><div class="catalog-head"><h1>永久武器库</h1><span id="armoryCount"></span></div><div class="armory"><label for="shopTheme">选择武器来源</label><select id="shopTheme"></select><div id="armoryList" class="armory-list"></div><p id="armoryFeedback" aria-live="polite"></p></div></section>
+<section id="monsterView" hidden><div class="catalog-head"><h1>怪物图鉴</h1></div><div class="bestiary-tools"><label for="bestiaryTheme">按主题查找</label><select id="bestiaryTheme"></select><span id="bestiaryCount"></span></div><div id="bestiaryGrid" class="bestiary-groups"></div></section>
+<section id="heroView" hidden><div class="catalog-head"><h1>英雄图鉴</h1></div><div class="home-bar"><label class="hero-filter">按主题查找 <select id="heroThemeFilter" aria-label="按主题筛选英雄"></select></label><div class="wallet"><b id="goldCount"></b><b class="silver-count" id="silverCount"></b><button class="quiet" id="exchange" type="button">50 银币换 1 金币</button></div></div>
 <div class="hero-grid" id="heroGrid"></div>
-<p class="hero-rule" id="profileHint" aria-live="polite"></p>
+<p class="hero-rule" id="profileHint" aria-live="polite"></p></section>
 </main>
 <div class="heading" id="gameHeading" hidden><h1 id="locationName">检修任务</h1><p>FOUNDRY CONTROL TERMINAL</p></div>
 <div class="layout" id="gameLayout" hidden>
@@ -1024,6 +1033,7 @@ const themePosition=tag=>THEMES.findIndex(theme=>theme.tag===tag);
 const isFinalTheme=theme=>theme===THEMES.at(-1);
 const behaviorOf=e=>ENEMY_TYPES[e.type]?.behavior??e.type;
 const keys=new Set(), mouse={x:520,y:200,held:false};
+let homeView='office';
 let mode='menu', room=-1, map=dock, rooms=[], activeTheme=null, pendingRoom=null, phase='ready', clock=0, runTime=0, shake=0, kills=0, shots=0, toastUntil=0;
 let enemies=[], bullets=[], particles=[], effects=[], drops=[], silverDrops=[], chosen=[], options=[], lootOrder=[], player, backdrop;
 const floorSpots=[[345,200],[315,200],[374,221],[248,200],[184,200],[530,205],[125,200]];
@@ -1045,7 +1055,7 @@ const HERO_LEVELS=[
  {hp:2,damage:.2,dash:.88,cost:24,icon:'✚',effect:'最大生命 +1，武器伤害再 +10%'}
 ];
 const heroLevel=(data,id)=>data.levels[id]??1;
-const blankProfile=()=>({kills:0,gold:0,silver:0,unlocked:[HEROES[0].id],selected:HEROES[0].id,cleared:0,reactorClear:false,weapons:[],loadout:[],levels:{[HEROES[0].id]:1}});
+const blankProfile=()=>({kills:0,gold:0,silver:0,unlocked:[HEROES[0].id],selected:HEROES[0].id,cleared:0,reactorClear:false,seenMonsters:[],weapons:[],loadout:[],levels:{[HEROES[0].id]:1}});
 function readProfile(fallback){
  try{
   const data=JSON.parse(localStorage.getItem(PROFILE_KEY));
@@ -1055,7 +1065,8 @@ function readProfile(fallback){
   const levels=Object.fromEntries(unlocked.map(id=>[id,clamp(total(data.levels?.[id]),1,HERO_LEVELS.length)]));
   const weapons=Array.isArray(data.weapons)?[...new Set(data.weapons)].filter(id=>weaponById(id)):[];
   const loadout=Array.isArray(data.loadout)?[...new Set(data.loadout)].filter(id=>weaponById(id)).slice(0,BAG_SIZE):[];
-  return {kills:total(data.kills),gold:total(data.gold),silver:total(data.silver),unlocked,levels,weapons,loadout,
+  const seenMonsters=Array.isArray(data.seenMonsters)?[...new Set(data.seenMonsters)].filter(id=>id==='boss'||Object.hasOwn(ENEMY_TYPES,id)):[];
+  return {kills:total(data.kills),gold:total(data.gold),silver:total(data.silver),unlocked,levels,weapons,loadout,seenMonsters,
    cleared:clamp(total(data.cleared),0,THEMES.length),reactorClear:data.reactorClear===true,selected:unlocked.includes(data.selected)?data.selected:unlocked[0]};
  }catch{return fallback;}
 }
@@ -1073,10 +1084,19 @@ function updateBalance(){
  $('exchange').disabled=profile.silver<SILVER_RATE;
 }
 function showHome(){
- mode='menu';room=-1;map=dock;rooms=[];activeTheme=null;pendingRoom=null;mouse.held=false;keys.clear();
+ homeView='office';mode='menu';room=-1;map=dock;rooms=[];activeTheme=null;pendingRoom=null;mouse.held=false;keys.clear();
  profile=readProfile(profile);
- updateHUD();renderHome();
+ updateHUD();drawOffice($('officeCanvas'));
 }
+function showCatalog(view){
+ homeView=view;updateHUD();
+ if(view==='monster')renderBestiary();
+ else if(view==='armory')renderArmory();
+ else renderHome();
+}
+$('monsterDoor').onclick=()=>showCatalog('monster');
+$('armoryDoor').onclick=()=>showCatalog('armory');
+$('heroDoor').onclick=()=>showCatalog('hero');
 function ownedWeaponIds(data){
  return new Set([...data.weapons,...HEROES.filter(hero=>data.unlocked.includes(hero.id)).map(hero=>weaponId(WEAPONS[hero.weaponIndex]))]);
 }
@@ -1103,7 +1123,7 @@ function renderArmory(){
   return `<div class="armory-row"><div><strong>${w.name}</strong><small>${w.desc}</small></div><button type="button" class="quiet" id="buy-${id}" ${acquired||locked||profile.gold<cost?'disabled':''}>${acquired?'已收藏':locked?'地图未解锁':`购买 · ${cost} 金币`}</button></div>`;
  }).join('');
  for(const weapon of weapons)$('buy-'+weaponId(weapon)).onclick=()=>{
-  const message=buyWeapon(weaponId(weapon));renderHome();
+  const message=buyWeapon(weaponId(weapon));updateBalance();renderArmory();
   $('armoryFeedback').textContent=message;
  };
 }
@@ -1138,15 +1158,22 @@ function drawMonsterIcon(canvas,id){
 function renderBestiary(){
  const tag=$('bestiaryTheme').value;
  const theme=THEMES.find(entry=>entry.tag===tag);
- const ids=tag==='REACTOR'?['boss']:(theme??THEMES[0]).roster;
+ const sections=tag==='REACTOR'?[{name:core.name,roster:['boss']}]:theme?[theme]:[...THEMES,{name:core.name,roster:['boss']}];
  const grid=$('bestiaryGrid');
- grid.innerHTML=ids.map((id,i)=>`<article class="monster-entry"><canvas id="best-icon-${i}" width="64" height="56" aria-hidden="true"></canvas><div><h3>${monsterName(id)}</h3><p>${MONSTER_ROLES[behaviorOf({type:id})]}</p></div></article>`).join('');
- $('bestiaryCount').textContent=`${ids.length} 种 · 全图鉴共 ${THEMES.reduce((n,t)=>n+t.roster.length,1)} 种`;
+ const seen=new Set(profile.seenMonsters), ids=[];
+ grid.innerHTML=sections.map(({name,roster})=>`<section class="monster-group" aria-label="${name}"><h2>${name}</h2><div class="bestiary-grid">${roster.map(id=>{
+  const index=ids.push(id)-1, discovered=seen.has(id);
+  return `<article class="monster-entry ${discovered?'':'undiscovered'}"><canvas id="best-icon-${index}" width="64" height="56" aria-hidden="true"></canvas><div><h3>${monsterName(id)}</h3><p>${MONSTER_ROLES[behaviorOf({type:id})]}</p>${discovered?'':'<p class="monster-lock">尚未遭遇</p>'}</div></article>`;
+ }).join('')}</div></section>`).join('');
+ $('bestiaryCount').textContent=`已遭遇 ${ids.filter(id=>seen.has(id)).length} / ${ids.length} 种`;
  ids.forEach((id,i)=>drawMonsterIcon($('best-icon-'+i),id));
 }
-$('bestiaryTheme').innerHTML=THEMES.map(t=>`<option value="${t.tag}">${t.name}</option>`).join('')+'<option value="REACTOR">中央反应堆</option>';
+$('bestiaryTheme').innerHTML='<option value="">全部主题</option>'+THEMES.map(t=>`<option value="${t.tag}">${t.name}</option>`).join('')+'<option value="REACTOR">中央反应堆</option>';
 $('bestiaryTheme').onchange=renderBestiary;
-$('bestiary').ontoggle=()=>{if($('bestiary').open)renderBestiary();};
+function recordMonsters(ids){
+ if(ids.every(id=>profile.seenMonsters.includes(id)))return;
+ editProfile(data=>{data.seenMonsters=[...new Set([...data.seenMonsters,...ids])];});
+}
 let missionRosterKey='';
 function showMissionMonsters(){
  const list=$('missionMonsters');
@@ -1215,7 +1242,10 @@ $('homeNav').onclick=showHome;
 window.addEventListener('storage',e=>{
  if(e.key!==PROFILE_KEY)return;
  profile=readProfile(profile);
- if(mode==='menu')renderHome();else updateBalance();
+ if(mode==='menu'&&homeView==='hero')renderHome();
+ else if(mode==='menu'&&homeView==='monster'){updateBalance();renderBestiary();}
+ else if(mode==='menu'&&homeView==='armory'){updateBalance();renderArmory();}
+ else updateBalance();
 });
 const newPlayer=(hero=HEROES[0])=>{
  const weapon=WEAPONS[hero.weaponIndex], level=heroLevel(profile,hero.id), bonus=HERO_LEVELS[level-1];
@@ -1240,7 +1270,9 @@ updateSound();
 function updateHUD(){
  const home=mode==='menu';
  $('homeScreen').hidden=!home;$('gameHeading').hidden=home;$('gameLayout').hidden=home;
- $('homeNav').disabled=!['select','win','loss'].includes(mode);
+ $('officeView').hidden=homeView!=='office';$('heroView').hidden=homeView!=='hero';
+ $('monsterView').hidden=homeView!=='monster';$('armoryView').hidden=homeView!=='armory';
+ $('homeNav').disabled=!(home&&homeView!=='office')&&!['select','win','loss'].includes(mode);
  updateBalance();
  const {hp,maxHp}=player;
  $('life').setAttribute('aria-label',`生命 ${hp} / ${maxHp}`);
@@ -1356,7 +1388,10 @@ function enterRoom(index){
  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
  mode='play';phase=index<0?'ready':'combat';player.x=76;player.y=200;player.dash=0;player.dashLeft=0;player.inv=.45;player.zone=null;player.zoneTime=0;player.exposure=0;player.terrainHit=0;player.terrainCharge=activeAdaptation(player)?.charge??0;player.slideX=0;player.slideY=0;player.shield=player.shield||player.armor;player.shot=.12;
  enemies=[];bullets=[];particles=[];effects=[];drops=[];silverDrops=[];options=[];giftDropped=false;mouse.held=false;shake=0;
- if(index===ROOM_COUNT) enemies=[{type:'boss',x:458,y:197,r:34,hp:780,maxHp:780,cd:1.3,attack:0,flash:0,slow:0,t:0}];
+ if(index===ROOM_COUNT){
+  enemies=[{type:'boss',x:458,y:197,r:34,hp:780,maxHp:780,cd:1.3,attack:0,flash:0,slow:0,t:0}];
+  recordMonsters(['boss']);
+ }
  else if(index>=0){
   const total=10+index*5+Math.floor(themePosition(activeTheme.tag)/7)*5;
   wave={total,left:total,count:Math.ceil(total/8),number:0,readyIn:0};
@@ -1377,6 +1412,7 @@ function startWave(){
   const hp=Math.round((spec.hp+room*3)*(elite?.hp??1));
   enemies.push({...spawnEnemy(),type,elite,r:spec.r,hp,maxHp:hp,cd:rand(.8,1.7),flash:0,slow:0,t:0,a:Math.PI,orbit:Math.random()<.5?-1:1});
  }
+ recordMonsters(enemies.map(e=>e.type));
  updateHUD();notice(`${map.chapterName||map.name} · ${map.name} · 第 ${wave.number}/${wave.count} 波`);
 }
 function spawnEnemy(){
@@ -1506,10 +1542,10 @@ window.addEventListener('keydown',e=>{
  if(['Space','KeyW','KeyA','KeyS','KeyD','KeyE','Escape','Enter','Digit1','Digit2','Digit3','Digit4','KeyB'].includes(e.code))e.preventDefault();
  if(e.repeat)return;
  keys.add(e.code);
- if(e.code==='Escape'){if(mode==='select')showHome();else if(mode==='loadout')cancelLoadout();else if(mode==='bag')toggleBag();else togglePause();}
+ if(e.code==='Escape'){if(mode==='select'||(mode==='menu'&&homeView!=='office'))showHome();else if(mode==='loadout')cancelLoadout();else if(mode==='bag')toggleBag();else togglePause();}
  if(e.code==='KeyB')toggleBag();
  if(e.code==='Enter'){
-  if(mode==='menu')showThemePicker();
+  if(mode==='menu'&&homeView==='office')showThemePicker();
   else if(['win','loss'].includes(mode))showHome();
   else if(mode==='loadout')confirmLoadout();
   else if(mode==='select')begin($('themeChoice').value);
@@ -2457,7 +2493,163 @@ function render(dt){
   for(const [ox,oy,w,h] of [[-7,0,4,1],[4,0,4,1],[0,-7,1,4],[0,4,1,4]])rect(ctx,player.weapon.color,x+ox,y+oy,w,h);
  }
 }
-updateHUD();renderHome();
+function drawOffice(canvas){
+ const c=canvas.getContext('2d');
+ if(!c)return;
+ canvas.width=640;canvas.height=392;
+ c.imageSmoothingEnabled=false;
+ const block=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+ const polygon=(color,points)=>{
+  c.fillStyle=color;c.beginPath();c.moveTo(...points[0]);
+  for(const point of points.slice(1))c.lineTo(...point);
+  c.closePath();c.fill();
+ };
+ const glow=(x,y,r,color)=>{
+  const light=c.createRadialGradient(x,y,0,x,y,r);
+  light.addColorStop(0,color);light.addColorStop(1,'#00000000');
+  block(light,x-r,y-r,2*r,2*r);
+ };
+ const bolts=(x,y,w,h)=>{
+  for(const bx of [x+2,x+w-4])for(const by of [y+2,y+h-4])
+   block('#667b77',bx,by,2,2);
+ };
+ let seed=31;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ block('#09121a',0,0,640,392);
+ for(let i=0;i<170;i++){
+  const x=Math.floor(random()*638),y=Math.floor(random()*390);
+  block(i%5===0?'#203039':'#111f28',x,y,i%4===0?3:1,1);
+ }
+ block('#070e14',42,45,556,309);
+ block('#1d3339',48,40,544,311);
+ block('#0f222a',60,49,520,301);
+ const floor=['#183137','#1a343b','#1b363c','#1d383e','#183038'];
+ for(let y=57;y<337;y+=20)for(let x=68;x<572;x+=20){
+  const w=Math.min(19,572-x),h=Math.min(19,337-y);
+  block(floor[Math.floor(random()*floor.length)],x,y,w,h);
+  if(random()<.19)block('#243e42',x+2,y+3,Math.max(2,Math.min(7,w-3)),1);
+  if(random()<.11)block('#132830',x+4,y+Math.max(4,h-3),3,1);
+ }
+ for(const y of [153,233])for(let x=107;x<534;x+=18)block('#688276',x,y,7,1);
+ for(const x of [274,365])for(let y=81;y<321;y+=17)block('#688276',x,y,1,6);
+ block('#1d393d',77,188,485,21);
+ for(let x=82;x<557;x+=26)block('#315053',x,198,12,1);
+ for(let y=68;y<324;y+=26)block('#315053',318,y,1,12);
+ for(let x=79;x<561;x+=26){
+  block('#2a4545',x,44,21,5);block('#354e4d',x,45,21,1);
+  block('#2a4545',x,338,21,5);block('#354e4d',x,339,21,1);
+ }
+ const horizontalWall=(x,y,w)=>{
+  block('#0b1920',x,y+13,w,7);block('#334c50',x,y,w,13);
+  block('#415f61',x,y,w,2);block('#243b43',x,y+8,w,5);
+  for(let i=x+8;i<x+w-7;i+=23){
+   block('#132830',i,y+4,10,3);block('#4c6667',i,y+3,10,1);
+   block('#6e8980',i-3,y+10,2,2);
+  }
+ };
+ const uprightWall=(x,y,h)=>{
+  block('#0b1920',x+9,y,8,h);block('#334c50',x,y,12,h);
+  block('#425d60',x,y,2,h);block('#233941',x+5,y,7,h);
+  for(let i=y+5;i<y+h-11;i+=20){
+   block('#3d5759',x+5,i,2,10);block('#0e222a',x+8,i+1,2,8);
+  }
+ };
+ for(const y of [39,337]){
+  horizontalWall(49,y,221);horizontalWall(370,y,221);
+ }
+ for(const x of [48,580]){
+  uprightWall(x,43,108);uprightWall(x,241,107);
+ }
+ const door=(x,y,vertical,lit,dark,aura)=>{
+  c.save();c.translate(x,y);
+  if(vertical)c.rotate(Math.PI/2);
+  glow(0,3,57,aura);
+  block('#0b171e',-49,-13,98,26);block('#48595a',-48,-12,96,24);
+  block('#1d2d35',-44,-8,88,16);block(dark,-41,-7,82,14);
+  block('#152831',-33,-7,66,14);block('#263e42',-31,3,62,3);
+  block(lit,-47,-10,8,20);block(lit,39,-10,8,20);
+  block(dark,-46,-6,5,12);block(dark,41,-6,5,12);
+  for(const px of [-35,23]){
+   block(lit,px,-10,12,2);block(lit,px,8,12,2);
+   block('#111e23',px+3,-5,5,2);
+  }
+  for(let px=-17;px<=17;px+=8)block(lit,px,10,4,1);
+  c.restore();
+ };
+ door(320,48,false,'#78efcc','#286b61','#3eaa8e77');
+ door(320,342,false,'#ffce7b','#835931','#cc974e79');
+ door(58,196,true,'#d5a9fa','#634b84','#976fce78');
+ door(582,196,true,'#96f9c3','#40785e','#6ac98075');
+ const cabinet=(x,y,w,h)=>{
+  block('#0b1920bf',x+4,y+6,w,h);
+  block('#102629',x,y,w,h);block('#263e42',x+2,y+2,w-4,h-4);
+  block('#3c5c59',x+3,y+2,w-6,2);block('#192f34',x+3,y+h-7,w-6,4);
+  bolts(x,y,w,h);
+ };
+ const screen=(x,y,w,h,palette)=>{
+  block('#0a171e',x-2,y-2,w+4,h+4);
+  block('#152930',x,y,w,h);
+  block(palette,x+2,y+2,w-4,1);
+  for(let row=5;row<h-2;row+=3)block(palette,x+3,y+row,Math.max(3,Math.floor((w-6)*(row%4+1)/5)),1);
+ };
+ cabinet(99,83,132,48);
+ block('#39544d',105,89,120,3);block('#436761',105,120,120,3);
+ screen(111,94,38,19,'#79ded0');screen(159,94,28,19,'#95dcb4');
+ for(let i=0;i<4;i++)block(i===0?'#f1aa74':'#93d9be',202+i*4,103,2,2);
+ block('#1a2528',126,114,28,4);for(let i=0;i<6;i++)block('#657c73',128+i*4,115,2,1);
+ for(const x of [112,210]){block('#132328',x,129,8,10);block('#395951',x+1,131,6,6);}
+ glow(170,100,38,'#45c59a22');
+ cabinet(423,78,113,55);
+ block('#405a59',429,83,101,17);block('#192d31',432,86,96,10);
+ for(let x=436;x<528;x+=6){block('#314a49',x,87,1,8);block('#314a49',x,90,4,1);}
+ polygon('#a7b4a7',[[441,91],[443,88],[447,88],[445,91],[448,94],[460,94],[460,96],[446,96],[441,93]]);
+ block('#d5a85c',467,90,9,3);block('#899894',477,91,10,1);
+ block('#b4c8b8',497,88,13,2);block('#ca965b',510,87,5,4);
+ for(const x of [432,468,506]){
+  block('#162c32',x,107,23,16);block('#354b4e',x+2,109,19,11);
+  block('#83a695',x+9,110,6,1);block('#936b44',x+20,114,1,4);
+ }
+ cabinet(93,251,74,62);
+ for(const y of [257,282]){
+  block('#172a2e',100,y,58,21);
+  for(const x of [103,120,137]){
+   block('#4d5650',x,y+2,14,16);block('#627064',x+1,y+3,12,1);
+   block('#293e3a',x+1,y+13,12,3);block('#d7b87f',x+6,y+8,3,2);
+  }
+ }
+ cabinet(174,265,43,39);
+ block('#18292d',181,272,29,24);block('#3d5b54',185,275,22,2);
+ block('#6ca892',187,281,15,7);block('#95cab4',187,281,10,1);
+ for(let x=187;x<200;x+=4)block('#476b5f',x,285,1,2);
+ cabinet(447,257,69,55);
+ for(let y=263;y<301;y+=11){
+  block('#334f4e',455,y,52,8);block('#435e58',456,y,50,1);
+  block('#173239',460,y+3,16,2);block('#b2c6a3',490,y+3,7,1);
+ }
+ glow(520,297,32,'#92dabd2a');
+ cabinet(522,275,23,39);screen(527,281,13,11,'#8ed9b8');
+ block('#81b89c',528,303,10,2);
+ for(const [x,y,color] of [[77,64,'#80b9ac'],[559,64,'#80b9ac'],[77,322,'#80b9ac'],[559,322,'#80b9ac']]){
+  block('#121f25',x-4,y-3,14,6);block('#486258',x-2,y-2,11,1);block(color,x,y,7,2);
+ }
+ // Maintenance pad and station mascot.
+ glow(320,196,61,'#79b09746');
+ polygon('#11272c',[[299,174],[340,174],[352,186],[352,208],[340,219],[298,219],[287,208],[287,186]]);
+ polygon('#25474a',[[301,177],[338,177],[348,187],[348,206],[338,216],[300,216],[291,206],[291,188]]);
+ for(const x of [300,336])for(const y of [183,209])block('#79beac',x,y,5,2);
+ block('#0b1823',303,211,34,5);
+ block('#11282d',303,197,9,15);block('#11282d',328,197,9,15);
+ block('#4e7973',305,203,5,7);block('#4e7973',330,203,5,7);
+ polygon('#0c1920',[[301,186],[307,181],[331,181],[337,187],[335,201],[328,207],[309,207],[301,201]]);
+ polygon('#6b9990',[[303,187],[309,182],[330,183],[335,188],[333,200],[327,205],[310,205],[303,200]]);
+ block('#a7c8b1',309,184,21,2);block('#18322f',307,189,26,9);
+ block('#a9f6ca',312,192,5,3);block('#a9f6ca',323,192,5,3);
+ block('#3a645c',314,201,12,2);block('#ffc788',319,201,3,2);
+ block('#18312f',305,176,3,8);block('#ffa879',305,175,3,2);
+ block('#263d43',296,192,5,6);block('#263d43',336,192,5,6);
+ block('#88b1a5',297,193,4,2);block('#88b1a5',336,193,4,2);
+}
+updateHUD();drawOffice($('officeCanvas'));
 let last=performance.now();
 function frame(now){
  const dt=clamp((now-last)/1000,0,.034);last=now;clock+=dt;

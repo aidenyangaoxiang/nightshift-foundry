@@ -42,6 +42,10 @@ Before entering each combat room, pick up to four weapons from your armory. Duri
 
 Hazards change position between rooms and leave a safe route around them. Jungle swamps and desert quicksand slow movement, Arctic thin ice keeps you sliding after you release the controls, and lava deals damage while you stand in it. Tomb traps and electrified rails warn you before activating. Conveyor belts, wind, and escaping air push you in their marked direction.
 
+## Maintenance office
+
+The home screen is the maintenance office. The left door opens the hero gallery, the top door opens the monster bestiary, the bottom door opens the permanent armory, and the right door starts a challenge. Browse the full bestiary or filter it by theme. Entries stay gray until you encounter their enemy in combat.
+
 ## Heroes and progression
 
 The home screen shows **21 playable robots, one for each chapter theme**, each with a portrait, base stats, and a starting weapon. The maintenance robot is available immediately. Spend gold to unlock the other robots and level up each unlocked hero independently.
