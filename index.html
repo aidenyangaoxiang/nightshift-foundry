@@ -19,6 +19,7 @@
 .armory{margin-top:16px;border:1px solid #3f5a51;background:#152321;padding:12px}.armory summary{cursor:pointer;color:var(--mint);font-weight:750}.armory summary span{float:right;color:#b7cfc4;font-size:13px}.armory label{display:block;margin:13px 0 5px;color:#c1d3ca;font-size:13px}.armory select,.loadout-select{padding:7px;background:#172925;border:1px solid #4b7058;color:var(--white);font:inherit;max-width:100%}.armory-list{margin-top:8px;display:grid;gap:6px}.armory-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1c2e2a;padding:8px;font-size:14px}.armory-row small{display:block;color:#b6c9bf;margin-top:3px}.loadout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 auto 15px;max-width:480px;text-align:left}.loadout-grid label{font-size:13px;color:#c2d6cc}.loadout-select{display:block;width:100%;margin-top:4px}.loadout-back{display:block;margin:12px auto 0}.loadout-status{margin:5px auto 12px!important;color:#f6cc96!important}
 .hero-card.locked canvas{filter:grayscale(1) brightness(.83)}.hero-tiers{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0;margin:3px 0}.hero-tier{display:grid;grid-template-columns:16px minmax(0,1fr);gap:2px 4px;align-items:center;padding:5px;background:#22292a;border:1px solid #444f4f;color:#b0b7b7;font-size:11px;line-height:1.3}.hero-tier .tier-icon{font-size:13px;text-align:center;color:#c7cece}.hero-tier .tier-label{font-size:11px;font-weight:750}.hero-tier small{grid-column:1/-1;font-size:11px;overflow-wrap:anywhere}.hero-tier.reached{background:#26402e;border-color:#668e6a;color:#ddf1dd}.hero-tier.reached .tier-icon{color:#c5ffb2}
 .hero-filter{font-size:13px;color:#b7cdc0}.hero-filter select{margin-left:5px;color:var(--white);background:#172925;border:1px solid #4b7058;padding:5px}.hero-card .hero-perk{font-size:12px;line-height:1.5;color:#c1efba;border-left:2px solid #668c6a;padding-left:6px}
+.monster-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0;margin:8px 0 12px;list-style:none}.monster-list li{display:grid;justify-items:center;align-content:start;gap:2px;padding:4px 3px;background:#172624;border:1px solid #31463f;text-align:center;color:#e0eee4;font-size:12px;overflow-wrap:anywhere}.monster-list canvas{width:48px;height:42px;image-rendering:pixelated}.bestiary{margin-top:16px;border:1px solid #3f5a51;background:#152321;padding:12px}.bestiary summary{font-weight:750;color:var(--mint);cursor:pointer}.bestiary-tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0;color:#b5cabe;font-size:14px}.bestiary-tools select{padding:6px;background:#172925;border:1px solid #4b7058;color:var(--white);font:inherit}.bestiary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px}.monster-entry{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;align-items:center;padding:8px;border:1px solid #39504a;background:#172624}.monster-entry canvas{width:52px;height:46px;image-rendering:pixelated;background:#111c20}.monster-entry h3{margin:0 0 3px;font-size:14px}.monster-entry p{margin:0;color:#abc1b6;font-size:12px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -27,6 +28,7 @@
 <main class="home" id="homeScreen">
 <div class="home-banner"><div><h1>夜班维修员</h1><p>挑选英雄和武器，按顺序解锁主题地图。</p></div><button type="button" class="primary" id="start">选择地图</button></div>
 <details id="armory" class="armory"><summary>永久武器库与商店 <span id="armoryCount"></span></summary><label for="shopTheme">选择武器来源</label><select id="shopTheme"></select><div id="armoryList" class="armory-list"></div><p id="armoryFeedback" aria-live="polite"></p></details>
+<details id="bestiary" class="bestiary"><summary>怪物图鉴</summary><div class="bestiary-tools"><label for="bestiaryTheme">地图主题</label><select id="bestiaryTheme"></select><span id="bestiaryCount"></span></div><div id="bestiaryGrid" class="bestiary-grid"></div></details>
 <div class="home-bar"><h2>英雄档案</h2><label class="hero-filter">按主题查找 <select id="heroThemeFilter" aria-label="按主题筛选英雄"></select></label><div class="wallet"><b id="goldCount"></b><b class="silver-count" id="silverCount"></b><button class="quiet" id="exchange" type="button">50 银币换 1 金币</button></div></div>
 <div class="hero-grid" id="heroGrid"></div>
 <p class="hero-rule" id="profileHint" aria-live="polite"></p>
@@ -47,7 +49,7 @@
 <aside class="aside" aria-label="任务与装备">
 <section class="box"><h2>检修路线</h2><div class="route" id="route"></div></section>
 <section class="box"><h2>当前武器</h2><canvas class="weapon-icon" id="weaponArt" width="204" height="52" aria-hidden="true"></canvas><div class="weapon-name" id="weaponName"></div><p class="weapon-desc" id="weaponDesc"></p></section>
-<section class="box"><h2>当前任务</h2><p class="weapon-desc" id="areaTheme" hidden></p><p class="weapon-desc" id="terrainInfo" hidden></p><p class="objective" id="objective" aria-live="polite">启动检修终端，进入地下工厂。</p><h2 style="margin:14px 0 5px">已装配模块</h2><p class="upgrades" id="upgrades">暂无</p></section>
+<section class="box"><h2>当前任务</h2><p class="weapon-desc" id="areaTheme" hidden></p><ul id="missionMonsters" class="monster-list" aria-label="本地图敌人" hidden></ul><p class="weapon-desc" id="terrainInfo" hidden></p><p class="objective" id="objective" aria-live="polite">启动检修终端，进入地下工厂。</p><h2 style="margin:14px 0 5px">已装配模块</h2><p class="upgrades" id="upgrades">暂无</p></section>
 </aside>
 </div>
 <footer class="tips"><span>NIGHTSHIFT WORKS / OPS TERMINAL</span><span>建议使用键盘和鼠标</span></footer>
@@ -416,7 +418,8 @@ const THEME_FAUNA=Object.fromEntries(Object.entries({
  return {id:tag.toLowerCase()+'_'+key,name,behavior,skin,color,hp,r,...overrides};
 })]));
 
-function drawThemeFauna(e,color,skin){
+function drawThemeFauna(e,color,skin,paint=ctx){
+ const ctx=paint;
  const {x,y}=e,kind=behaviorOf(e);
  const shell=e.flash>0?'#fff6da':color;
  const ink='#17222b', light='#f7f8e7';
@@ -1106,6 +1109,55 @@ function renderArmory(){
 $('shopTheme').onchange=renderArmory;
 $('heroThemeFilter').innerHTML='<option value="">全部主题</option>'+THEMES.map(t=>`<option value="${t.tag}">${t.name}</option>`).join('');
 $('heroThemeFilter').onchange=()=>renderHome();
+const MONSTER_ROLES={
+ runner:'追上玩家并造成接触伤害。',
+ gunner:'保持距离，向玩家射击。',
+ charger:'蓄力后沿直线冲撞。',
+ drone:'绕着玩家移动并射击。',
+ turret:'原地瞄准，蓄力后发射散弹。',
+ medic:'治疗附近受伤的同伴，也会向玩家射击。',
+ bomber:'接近后蓄力自爆。',
+ guard:'正面抵挡一部分子弹伤害。',
+ boss:'发射横扫激光和扇形弹幕。'
+};
+const monsterName=id=>id==='boss'?'反应堆机械臂':ENEMY_TYPES[id].name;
+function drawMonsterIcon(canvas,id){
+ const c=canvas.getContext('2d');
+ if(!c)return;
+ const monster=ENEMY_TYPES[id],r=monster?.r??34;
+ const e={type:id,x:0,y:0,a:-.15,hp:1,maxHp:1,r,flash:0,t:0};
+ c.clearRect(0,0,64,56);
+ c.save();c.translate(32,26);
+ const scale=id==='boss'?.58:1.15;
+ c.scale(scale,scale);
+ if(id==='boss')drawBoss(e,c);
+ else drawThemeFauna(e,monster.color,monster.skin,c);
+ c.restore();
+}
+function renderBestiary(){
+ const tag=$('bestiaryTheme').value;
+ const theme=THEMES.find(entry=>entry.tag===tag);
+ const ids=tag==='REACTOR'?['boss']:(theme??THEMES[0]).roster;
+ const grid=$('bestiaryGrid');
+ grid.innerHTML=ids.map((id,i)=>`<article class="monster-entry"><canvas id="best-icon-${i}" width="64" height="56" aria-hidden="true"></canvas><div><h3>${monsterName(id)}</h3><p>${MONSTER_ROLES[behaviorOf({type:id})]}</p></div></article>`).join('');
+ $('bestiaryCount').textContent=`${ids.length} 种 · 全图鉴共 ${THEMES.reduce((n,t)=>n+t.roster.length,1)} 种`;
+ ids.forEach((id,i)=>drawMonsterIcon($('best-icon-'+i),id));
+}
+$('bestiaryTheme').innerHTML=THEMES.map(t=>`<option value="${t.tag}">${t.name}</option>`).join('')+'<option value="REACTOR">中央反应堆</option>';
+$('bestiaryTheme').onchange=renderBestiary;
+$('bestiary').ontoggle=()=>{if($('bestiary').open)renderBestiary();};
+let missionRosterKey='';
+function showMissionMonsters(){
+ const list=$('missionMonsters');
+ const ids=map===core?['boss']:map.chapterName?map.roster:[];
+ list.hidden=!ids.length;
+ const key=ids.join(',');
+ if(key===missionRosterKey)return;
+ missionRosterKey=key;
+ list.innerHTML=ids.map((id,i)=>`<li><canvas id="mission-icon-${i}" width="64" height="56" aria-hidden="true"></canvas><span>${monsterName(id)}</span></li>`).join('');
+ ids.forEach((id,i)=>drawMonsterIcon($('mission-icon-'+i),id));
+}
+
 function renderHome(message){
  updateBalance();renderArmory();
  $('profileHint').textContent=message||`累计击败 ${profile.kills} 只敌人 · 距下一枚金币 ${KILLS_PER_COIN-profile.kills%KILLS_PER_COIN} 只。子弹命中会掉银币，靠近拾取。`;
@@ -1209,7 +1261,8 @@ function updateHUD(){
  icon.save();icon.translate(99,25);icon.scale(3.2,3.2);drawGun(icon,player.weapon);icon.restore();
  const theme=$('areaTheme');
  theme.hidden=['menu','select'].includes(mode)||!map.chapterName;
- if(!theme.hidden)theme.textContent=map.detail+' · '+map.roster.map(type=>ENEMY_TYPES[type].name).join(' / ')+' · 特色武器：'+signatureFor(map.tag).name;
+ if(!theme.hidden)theme.textContent=map.detail+' · 特色武器：'+signatureFor(map.tag).name;
+ showMissionMonsters();
  const terrain=$('terrainInfo');
  terrain.hidden=theme.hidden||!map.terrain?.length;
  if(!terrain.hidden)terrain.textContent=[...new Set(map.terrain.map(zone=>zone.name+' · '+TERRAIN_TYPES[zone.kind].caption))].join(' / ')+(activeAdaptation(player)?' ｜ 地形优势已生效':'');
@@ -2239,7 +2292,8 @@ function drawSpecialEnemy(e,color){
  ctx.restore();
  if(e.hp<e.maxHp){rect(ctx,'#141e20',x-9,y-18,18,3);rect(ctx,color,x-9,y-18,Math.ceil(18*e.hp/e.maxHp),2);}
 }
-function drawBoss(e){
+function drawBoss(e,paint=ctx){
+ const ctx=paint;
  const {x,y}=e,a=e.t>0||e.beam>0?e.aim:e.a;
  rect(ctx,'#0b1013',x-33,y-24,66,53);
  poly(ctx,'#563e37',[[x-32,y-19],[x-20,y-31],[x+20,y-31],[x+32,y-19],[x+32,y+20],[x+20,y+29],[x-22,y+29],[x-32,y+20]]);
