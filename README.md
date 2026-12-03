@@ -46,6 +46,8 @@ Hazards change position between rooms and leave a safe route around them. Jungle
 
 The home screen shows **nine playable robots**, each with a portrait, base stats, and a starting weapon. The maintenance robot is available immediately. Spend gold to unlock the other robots and level up each unlocked hero independently.
 
+All hero portraits and levels 2–5 stay visible, with locked heroes and unearned levels shown in grayscale.
+
 | New level | Gold cost | Bonus gained |
 | --- | ---: | --- |
 | 2 | 6 | +1 maximum HP |
