@@ -44,7 +44,7 @@ Hazards change position between rooms and leave a safe route around them. Jungle
 
 ## Maintenance office
 
-The home screen is the maintenance office. The left door opens the hero gallery, the top door opens the monster bestiary, the bottom door opens the permanent armory, and the right door starts a challenge. Browse the full bestiary or filter it by theme. Entries stay gray until you encounter their enemy in combat.
+The home screen is the maintenance office. The left door opens the hero gallery, the top door opens the monster bestiary, the bottom door opens the permanent armory, and the right door starts a challenge. Browse the full bestiary or filter it by theme. Entries stay gray until you encounter their enemy in combat. The armory and pre-room loadout display pixel previews of the corresponding weapons. The office, combat rooms, and reactor boss use separate synthesized music loops. Music and sound effects have independent controls.
 
 ## Heroes and progression
 
@@ -70,3 +70,5 @@ Your collected currency, hero unlocks, hero levels, selected hero, chapter progr
 ## License
 
 The source code and original procedural game art are available under the [MIT License](LICENSE).
+
+The bundled ZCOOL QingKe HuangYou display font is licensed under the SIL Open Font License 1.1. The license text is included in `index.html`.
