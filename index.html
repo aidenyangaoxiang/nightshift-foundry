@@ -1367,7 +1367,7 @@ window.addEventListener('storage',e=>{
 const newPlayer=(hero=HEROES[0])=>{
  const weapon=WEAPONS[hero.weaponIndex], level=heroLevel(profile,hero.id), bonus=HERO_LEVELS[level-1];
  const hp=hero.hp+bonus.hp;
- return {hero,level,x:76,y:200,r:10,hp,maxHp:hp,bag:[weapon],equipped:0,weapon,speed:hero.speed,damage:hero.damage*(1+bonus.damage),fireMult:hero.fireMult,dashCd:hero.dashCd*bonus.dash,phase:0,ram:0,inv:0,flash:0,shot:0,dash:0,dashLeft:0,dx:1,dy:0,angle:0,armor:hero.armor,shield:hero.armor};
+ return {hero,level,x:76,y:200,r:10,hp,maxHp:hp,bag:[weapon],equipped:0,weapon,speed:hero.speed,damage:hero.damage*(1+bonus.damage),fireMult:hero.fireMult,dashCd:hero.dashCd*bonus.dash,phase:0,ram:0,inv:0,flash:0,shot:0,dash:0,dashLeft:0,stepDistance:0,leftFoot:false,dx:1,dy:0,angle:0,armor:hero.armor,shield:hero.armor};
 };
 player=newPlayer();
 function tone(freq,dur=.07,type='square',volume=.045,end=freq*.55){
@@ -1402,6 +1402,12 @@ $('music').onclick=()=>{
  setMusicLabel();
 };
 window.addEventListener('pointerdown',initAudio);
+window.addEventListener('click',event=>{
+ const control=event.target?.closest?.('button,summary,select');
+ if(!control||control.disabled)return;
+ const door=control.classList.contains('office-door');
+ tone(door?520:760,door?.11:.055,'triangle',door?.07:.048,door?260:440);
+});
 window.addEventListener('keydown',event=>{if(!event.metaKey&&!event.ctrlKey)initAudio();});
 setMusicLabel();
 function musicVoice(freq,when,duration,shape,volume,end=freq){
@@ -1561,7 +1567,7 @@ function clearActiveTheme(){
 function enterRoom(index){
  room=index;map=index<0?dock:index===ROOM_COUNT?core:rooms[index];
  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
- mode='play';phase=index<0?'ready':'combat';player.x=76;player.y=200;player.dash=0;player.dashLeft=0;player.inv=.45;player.zone=null;player.zoneTime=0;player.exposure=0;player.terrainHit=0;player.terrainCharge=activeAdaptation(player)?.charge??0;player.slideX=0;player.slideY=0;player.shield=player.shield||player.armor;player.shot=.12;
+ mode='play';phase=index<0?'ready':'combat';player.x=76;player.y=200;player.dash=0;player.dashLeft=0;player.stepDistance=0;player.inv=.45;player.zone=null;player.zoneTime=0;player.exposure=0;player.terrainHit=0;player.terrainCharge=activeAdaptation(player)?.charge??0;player.slideX=0;player.slideY=0;player.shield=player.shield||player.armor;player.shot=.12;
  enemies=[];bullets=[];particles=[];effects=[];drops=[];silverDrops=[];options=[];giftDropped=false;mouse.held=false;shake=0;
  if(index===ROOM_COUNT){
   enemies=[{type:'boss',x:458,y:197,r:34,hp:780,maxHp:780,cd:1.3,attack:0,flash:0,slow:0,t:0}];
@@ -2087,7 +2093,17 @@ function walk(p,dt){
  }else{
   p.slideX=x*speed;p.slideY=y*speed;
  }
+ const beforeX=p.x,beforeY=p.y;
  move(p,p.slideX*dt,p.slideY*dt);
+ if(x||y){
+  p.stepDistance+=Math.hypot(p.x-beforeX,p.y-beforeY);
+  if(p.stepDistance>=27){
+   p.stepDistance%=27;p.leftFoot=!p.leftFoot;
+   const base=zone?.kind==='ice'?300:zone?.kind==='slow'?130:210;
+   const pitch=base+(p.leftFoot?-12:12);
+   tone(pitch,.048,'triangle',.037,pitch*.64);
+  }
+ }
 }
 function update(dt){
  const p=player;
