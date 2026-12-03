@@ -1441,7 +1441,7 @@ function buyWeapon(id){
   if(data.gold<cost)return insufficientGold(cost,data.gold);
   data.gold-=cost;data.weapons.push(id);return '已收藏 '+weapon.name;
  });
- if(message.startsWith('已收藏 '))queueUnlocks([{kind:'weapon',id}]);
+ if(message.startsWith('已收藏 '))queueUnlocks([{kind:'weapon',id}],$('shopTheme'));
  return message;
 }
 function renderArmory(){
@@ -1461,6 +1461,8 @@ function renderArmory(){
   $('buy-'+id).onclick=()=>{
    const message=buyWeapon(id);updateBalance();renderArmory();
    $('armoryFeedback').textContent=message;
+   const buyButton=$('buy-'+id);
+   if(buyButton&&!buyButton.disabled)buyButton.focus();
   };
  }
 }
@@ -1560,7 +1562,10 @@ function renderHome(message){
     data.selected=hero.id;return entries;
    });
    renderHome(unlocked?`已装备 ${hero.name}`:'金币不足。');
-   if(unlocked)queueUnlocks(unlocked);
+   const action=$((unlocked?'upgrade-':'equip-')+hero.id);
+   const nextFocus=action&&!action.disabled?action:$('heroThemeFilter');
+   if(unlocked?.length)queueUnlocks(unlocked,nextFocus);
+   else nextFocus.focus();
   };
   const upgrade=$('upgrade-'+hero.id);
   if(upgrade)upgrade.onclick=()=>{
@@ -1911,7 +1916,7 @@ function showThemePicker(){
   const tag=select.value;
   const bought=buyMap(tag);
   select.innerHTML=mapLabels(profile);select.value=tag;updateBalance();preview();
-  if(bought)queueUnlocks([{kind:'map',id:tag}]);
+  if(bought)queueUnlocks([{kind:'map',id:tag}],$('beginShift'));
  };
  preview();
  $('shade').hidden=false;updateHUD();
@@ -3309,13 +3314,13 @@ const MAP_BRIEFINGS={
  SKY:'失控的高空气象站还在往上爬。观测仪继续记录风暴，平台上的固定装置已经撑不了多久。'
 };
 let revealsShown=0,revealReturnFocus=null;
-function queueUnlocks(entries){
+function queueUnlocks(entries,returnFocus=document.activeElement){
  const dialog=$('revealDialog');
  if(!entries.length||typeof dialog.showModal!=='function')return;
  const waiting=revealQueue.length>0;
  revealQueue.push(...entries);
  if(waiting)return;
- revealsShown=0;revealReturnFocus=document.activeElement;
+ revealsShown=0;revealReturnFocus=returnFocus;
  keys.clear();mouse.held=false;
  dialog.showModal();
  renderUnlock();
