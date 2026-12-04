@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="夜班维修员，一款原创的像素风俯视角地牢射击游戏。">
 <title>夜班维修员 · Nightshift</title>
 <style>
@@ -381,6 +381,121 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 .battle-supplies .buff-active{border-color:#d4a5f8;color:#f2d6ff}
 .battle-supply-label{min-width:0;white-space:nowrap}.battle-supply-status{color:#bcebcf;text-align:right}.battle-supply-label kbd{margin-right:5px}.battle-supply-status .supply-time{display:block;color:#a8ebf0;font-size:10px}.bag-quick-supply{display:grid;max-width:350px;margin:10px auto 0;gap:4px;text-align:left;color:#dcf3e4;font-size:13px}.bag-quick-supply select{padding:6px;border:1px solid #55786a;background:#203630;color:#f1faf5;font:inherit}.bag-quick-supply small{color:#bad4c7}
 @media(max-width:530px){.battle-supplies{gap:5px;padding:5px 6px}.battle-supplies button{font-size:12px;gap:3px;padding-inline:4px}.battle-supply-label kbd{margin-right:3px}}
+.touch-controls{display:none}
+.touch-mode .menu .hint,.touch-mode #gameLayout .controls{display:none}
+.touch-mode .shell{padding-top:env(safe-area-inset-top,0px);padding-right:max(10px,env(safe-area-inset-right,0px));padding-bottom:max(20px,env(safe-area-inset-bottom,0px));padding-left:max(10px,env(safe-area-inset-left,0px))}
+.touch-mode .top{min-height:56px}
+.touch-mode .top-right .icon-btn,.touch-mode .office-door{min-width:44px;min-height:44px}
+.touch-mode .home button,.touch-mode .home select,.touch-mode .reveal-next{min-height:44px}
+.touch-mode #gameLayout{grid-template-columns:minmax(0,1fr)}
+.touch-mode .stage{min-height:0;aspect-ratio:8/5}
+.touch-mode .stage #game{cursor:default}
+.touch-mode .toast{max-width:calc(100% - 12px);white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:12px;top:6px;padding:4px 8px}
+.touch-mode .stage .shade{
+ position:fixed;inset:0;z-index:9;
+ display:flex;flex-direction:column;align-items:center;
+ padding:max(14px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
+ background:#0b1416f2;overflow:auto;overscroll-behavior:contain;touch-action:pan-y
+}
+.touch-mode .shade .menu{flex:none;width:min(100%,640px);margin:auto 0;padding:13px}
+.touch-mode .shade .menu h2{font-size:clamp(25px,5.8vw,38px);margin:9px 0 12px}
+.touch-mode .shade .menu button,.touch-mode .shade .menu select{min-height:44px}
+.touch-mode .loadout-grid .loadout-select,.touch-mode .bag-quick-supply select{font-size:16px}
+.touch-mode .loadout-grid .weapon-thumb{width:67px;height:32px}
+.touch-mode .battle-supply-label kbd{display:none}
+.touch-mode .touch-controls{
+ display:grid;grid-template-columns:minmax(68px,1fr) minmax(52px,.63fr) minmax(52px,.63fr) minmax(68px,1fr);
+ gap:6px;align-items:center;padding:8px 6px;border-top:1px solid #344b46;
+ background:linear-gradient(120deg,#162524,#11201f 50%,#1b282d)
+}
+.touch-side{display:contents}
+.touch-zone--move .touch-stick{grid-column:1}
+.touch-zone--move .touch-actions{grid-column:2}
+.touch-zone--aim .touch-actions{grid-column:3}
+.touch-zone--aim .touch-stick{grid-column:4}
+.touch-actions{grid-row:1;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:center}
+.touch-stick{
+ --stick-size:clamp(70px,23vw,118px);
+ position:relative;grid-row:1;justify-self:center;
+ width:min(100%,var(--stick-size));aspect-ratio:1;display:grid;place-items:center;
+ border:1px solid #5a7e75;border-radius:50%;background:
+  linear-gradient(#365a525e,#365a525e) center/1px 82% no-repeat,
+  linear-gradient(90deg,#365a525e,#365a525e) center/82% 1px no-repeat,
+  radial-gradient(circle,#263d38 36%,#192c29 37%,#152322 68%,#1c302d 69%);
+ color:#cce9d7;box-shadow:inset 0 0 0 3px #182725,0 2px 0 #0a1313
+}
+.touch-stick:after{position:absolute;content:'';inset:9%;border:1px dashed #54766b;border-radius:50%;pointer-events:none}
+.touch-zone--aim .touch-stick{border-color:#6d8994;color:#d7edf4;background:
+ linear-gradient(#52717e76,#52717e76) center/1px 82% no-repeat,
+ linear-gradient(90deg,#52717e76,#52717e76) center/82% 1px no-repeat,
+ radial-gradient(circle,#314654 36%,#1c3040 37%,#182a35 68%,#223744 69%)}
+.touch-thumb{
+ display:grid;place-items:center;position:absolute;left:50%;top:50%;width:42%;height:42%;border:1px solid currentColor;
+ border-radius:50%;background:#234741;box-shadow:0 2px 6px #061612a0;
+ transform:translate(calc(-50% + var(--stick-x,0px)),calc(-50% + var(--stick-y,0px)))
+}
+.touch-zone--aim .touch-thumb{background:#304c60}
+.touch-stick[data-active=true] .touch-thumb{background:#447365}
+.touch-zone--aim .touch-stick[data-active=true] .touch-thumb{background:#4c6d82}
+.touch-stick svg,.touch-action svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.touch-stick .touch-caption{position:absolute;bottom:10%;width:max-content;max-width:100%;padding:1px 3px;background:#142521d9;font-size:10px;line-height:1.2;white-space:nowrap}
+.touch-zone--aim .touch-caption{background:#172835e6}
+.touch-controls button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.touch-controls button *{pointer-events:none}
+.touch-action{
+ display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;min-height:44px;padding:3px 2px;
+ border:1px solid #3f6658;border-radius:5px;background:#20392f;color:#e0f4df;font-size:11px;line-height:1.15;
+ box-shadow:0 2px 0 #0d1718
+}
+.touch-zone--aim .touch-action{border-color:#506b7c;background:#263b49;color:#e3f3f7}
+.touch-action:not(:disabled):active{background:#3a6252;transform:translateY(1px);box-shadow:0 1px 0 #0d1718}
+.touch-action small{font:650 10px var(--mono);white-space:nowrap;color:#bfdfd2}
+.touch-action small:empty{display:none}
+@media(max-width:600px){
+ .touch-mode .shell:has(#homeScreen:not([hidden])) .header-money{display:block}
+ .touch-mode .shell:has(#homeScreen:not([hidden])) :is(#bag,#pause){display:none}
+}
+@media(max-width:420px){
+ .touch-mode .top{gap:4px;flex-wrap:nowrap}
+ .touch-mode .identity{gap:5px; flex:none}
+ .touch-mode .identity strong{font-size:14px;letter-spacing:.04em}
+ .touch-mode .brand-icon{width:29px;height:29px;font-size:17px}
+ .touch-mode .top-right{flex-wrap:nowrap;gap:3px}
+ .touch-mode .top-right .icon-btn{min-width:42px}
+ .touch-mode .heading{margin:10px 0 7px}
+ .touch-mode .heading h1{font-size:19px}
+ .touch-mode .shade .menu{padding:8px}
+ .touch-mode .shade .menu .card{min-height:76px}
+}
+@media(max-width:350px){
+ .touch-mode .brand-icon,.touch-mode #gameLayout .battle-supplies{display:none}
+ .touch-mode .top{height:auto}
+ .touch-mode .identity strong{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .touch-mode:has(#gameLayout:not([hidden])) .top{height:47px;min-height:47px;padding:0}
+ .touch-mode:has(#gameLayout:not([hidden])) .brand-icon{width:30px;height:30px}
+ .touch-mode:has(#gameLayout:not([hidden])) .identity small{display:none}
+ .touch-mode #gameHeading{display:none}
+ .touch-mode #gameLayout .machine{
+  --battle-width:min(calc(100vw - 220px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),max(196px,calc((100dvh - 109px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 1.6)));
+  display:grid;align-items:center;gap:0 7px;
+  grid-template-columns:minmax(90px,1fr) minmax(0,var(--battle-width)) minmax(90px,1fr);
+  grid-template-areas:"hud hud hud" "move stage aim"
+ }
+ .touch-mode #gameLayout .hud{grid-area:hud;min-height:46px;padding:5px 9px}
+ .touch-mode #gameLayout .stage{grid-area:stage;width:100%;align-self:start}
+ .touch-mode #gameLayout .battle-supplies{display:none}
+ .touch-mode .touch-controls{display:contents}
+ .touch-mode .touch-side{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 4px;min-width:0}
+ .touch-mode .touch-zone--move{grid-area:move}
+ .touch-mode .touch-zone--aim{grid-area:aim}
+ .touch-mode .touch-stick{--stick-size:clamp(66px,25dvh,111px);width:min(100%,var(--stick-size));height:auto;flex:none}
+ .touch-mode .touch-actions{width:min(100%,116px);grid-template-columns:repeat(2,minmax(0,1fr))}
+ .touch-mode .touch-action:last-child{grid-column:1/-1}
+ .touch-mode .shade .menu{padding-inline:18px}
+ .touch-mode #revealDialog{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 14px);overflow:auto}
+}
 </style>
 </head>
 <body>
@@ -401,11 +516,11 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 <section id="supplyView" class="supply-view" aria-labelledby="supplyTitle" hidden>
 <div class="catalog-head"><h1 id="supplyTitle">补给商店</h1></div>
 <section class="supply-group" aria-labelledby="supplyRepairTitle">
-<div class="supply-group-head"><h2 id="supplyRepairTitle">消耗品</h2><p>按 <kbd>Q</kbd> 使用当前补给 · 战斗中可在背包切换</p></div>
+<div class="supply-group-head"><h2 id="supplyRepairTitle">消耗品</h2><p>战斗中使用快捷补给 · 携带的补给可在背包切换</p></div>
 <div id="supplyItems" class="supply-grid supply-item-grid"></div>
 </section>
 <section class="supply-group" aria-labelledby="supplySkillTitle">
-<div class="supply-group-head"><h2 id="supplySkillTitle">主动技能</h2><p>出发前最多装备 1 项 · 按 <kbd>F</kbd> 使用</p></div>
+<div class="supply-group-head"><h2 id="supplySkillTitle">主动技能</h2><p>出发前最多装备 1 项</p></div>
 <div id="supplySkills" class="supply-grid"></div>
 </section>
 <p id="supplyStatus" class="supply-status" role="status"></p>
@@ -431,6 +546,24 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 <div class="menu" id="menu"></div>
 </div>
 </div>
+<div class="touch-controls" id="touchControls" role="group" aria-label="触屏战斗控制" hidden>
+<div class="touch-side touch-zone--move">
+<button class="touch-stick" type="button" id="touchMove" aria-label="移动摇杆"><span class="touch-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg></span><span class="touch-caption" aria-hidden="true">移动</span></button>
+<div class="touch-actions">
+<button class="touch-action" type="button" id="touchDash"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m13 5 7 7-7 7m7-7H4m6-4H5m5 8H5"/></svg><span>冲刺</span></button>
+<button class="touch-action" type="button" id="touchInteract"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21h14M6 21V7l10-3v17m0-15h3v15M12 13h1"/></svg><span>互动</span></button>
+<button class="touch-action" type="button" id="touchBag"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="14" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2m-7 6h8v5H8z"/></svg><span>背包</span></button>
+</div>
+</div>
+<div class="touch-side touch-zone--aim">
+<button class="touch-stick" type="button" id="touchAim" aria-label="瞄准并射击摇杆"><span class="touch-thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></span><span class="touch-caption" aria-hidden="true">瞄准·射击</span></button>
+<div class="touch-actions">
+<button class="touch-action" type="button" id="touchSupply"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M9 6V4h6v2m-3 4v6m-3-3h6"/></svg><span>补给</span><small id="touchSupplyCount" aria-hidden="true"></small></button>
+<button class="touch-action" type="button" id="touchSkill"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m13 3-7 11h5l-1 7 8-11h-5z"/></svg><span>技能</span><small id="touchSkillInfo" aria-hidden="true"></small></button>
+<button class="touch-action" type="button" id="touchPause"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></svg><span>暂停</span></button>
+</div>
+</div>
+</div>
 <div class="controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span><span><kbd>鼠标</kbd> 瞄准</span><span><kbd>左键</kbd> 射击</span><span><kbd>Space</kbd> 冲刺</span><span><kbd>E</kbd> 互动</span><span><kbd>1–6</kbd> 换枪</span></div>
 </main>
 <aside class="aside" aria-label="任务与装备">
@@ -442,7 +575,7 @@ body{background:radial-gradient(ellipse at 50% 7%,#1c3031 0,#10191c 51%,#0a1114 
 <section class="mission-detail mission-modules"><h3>已装配模块</h3><ul class="module-list" id="upgrades"></ul></section></section>
 </aside>
 </div>
-<footer class="tips"><span>NIGHTSHIFT WORKS / OPS TERMINAL</span><span>建议使用键盘和鼠标</span></footer>
+<footer class="tips"><span>NIGHTSHIFT WORKS / OPS TERMINAL</span></footer>
 </div>
 <p id="coinFeedback" class="coin-feedback" role="status" hidden></p>
 <dialog id="revealDialog" aria-labelledby="revealTitle" aria-describedby="revealDescription">
@@ -1697,6 +1830,143 @@ function mapLabels(data){
 const behaviorOf=e=>ENEMY_TYPES[e.type]?.behavior??e.type;
 const isBoss=e=>behaviorOf(e)==='boss';
 const keys=new Set(), mouse={x:520,y:200,held:false};
+const touch={
+ move:{id:null,x:0,y:0,element:$('touchMove')},
+ aim:{id:null,x:0,y:0,element:$('touchAim')},
+ aimAngle:null
+};
+const coarsePointer=window.matchMedia?.('(any-pointer: coarse)');
+function syncTouchMode(){
+ const capable=Boolean(coarsePointer?.matches||globalThis.navigator?.maxTouchPoints>0);
+ document.body?.classList?.toggle('touch-mode',capable);
+}
+coarsePointer?.addEventListener?.('change',syncTouchMode);
+syncTouchMode();
+function canUseTouchControls(){
+ return mode==='play'&&!revealQueue.length&&!document.hidden;
+}
+function paintStick(stick,dx,dy){
+ const node=stick.element;
+ node.style?.setProperty('--stick-x',dx.toFixed(2)+'px');
+ node.style?.setProperty('--stick-y',dy.toFixed(2)+'px');
+ node.dataset.active=String(stick.id!==null);
+}
+function endTouchStick(stick){
+ const id=stick.id;
+ if(id===null)return;
+ stick.id=null;stick.x=0;stick.y=0;
+ paintStick(stick,0,0);
+ try{
+  if(stick.element.hasPointerCapture?.(id))stick.element.releasePointerCapture(id);
+ }catch{}
+}
+function resetTouchControls(){
+ endTouchStick(touch.move);endTouchStick(touch.aim);touch.aimAngle=null;
+}
+function refreshTouchControls(){
+ const controls=$('touchControls'), ready=canUseTouchControls();
+ if(!ready)resetTouchControls();
+ if(controls)controls.hidden=!ready;
+}
+function inputMove(){
+ if(touch.move.id!==null)return touch.move;
+ const x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')), y=Number(keys.has('KeyS'))-Number(keys.has('KeyW'));
+ const strength=Math.hypot(x,y)||1;
+ return {x:x/strength,y:y/strength};
+}
+function inputAngle(p){return touch.aimAngle??Math.atan2(mouse.y-p.y,mouse.x-p.x);}
+function syncTouchAim(p){
+ if(touch.aimAngle===null)return;
+ p.angle=touch.aimAngle;
+ mouse.x=p.x+Math.cos(p.angle)*84;mouse.y=p.y+Math.sin(p.angle)*84;
+}
+function touchShooting(){return touch.aim.id!==null&&(touch.aim.x!==0||touch.aim.y!==0);}
+function steerStick(stick,event){
+ const box=stick.element.getBoundingClientRect();
+ const dx=event.clientX-box.left-box.width/2,dy=event.clientY-box.top-box.height/2;
+ const distance=Math.hypot(dx,dy), radius=Math.max(1,Math.min(box.width,box.height)*.35);
+ const nx=distance?dx/distance:0, ny=distance?dy/distance:0;
+ const ratio=Math.min(distance/radius,1), deadzone=.13;
+ const strength=ratio>deadzone?(ratio-deadzone)/(1-deadzone):0;
+ stick.x=nx*strength;stick.y=ny*strength;
+ paintStick(stick,nx*ratio*radius,ny*ratio*radius);
+ if(stick===touch.aim&&strength){
+  touch.aimAngle=Math.atan2(stick.y,stick.x);
+  syncTouchAim(player);
+ }
+}
+function bindTouchStick(stick){
+ const node=stick.element;
+ if(!node)return;
+ node.addEventListener('pointerdown',event=>{
+  if(!canUseTouchControls()||!['touch','pen'].includes(event.pointerType)||!Number.isInteger(event.pointerId)||
+     stick.id!==null||touch.move.id===event.pointerId||touch.aim.id===event.pointerId)return;
+  event.preventDefault();stick.id=event.pointerId;
+  if(stick===touch.aim)mouse.held=false;
+  try{node.setPointerCapture?.(event.pointerId);}catch{}
+  steerStick(stick,event);initAudio();
+ });
+ node.addEventListener('pointermove',event=>{
+  if(stick.id===null||stick.id!==event.pointerId)return;
+  event.preventDefault();
+  if(canUseTouchControls())steerStick(stick,event);
+  else endTouchStick(stick);
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  node.addEventListener(type,event=>{
+   if(stick.id===null||stick.id!==event.pointerId)return;
+   if(event.cancelable)event.preventDefault();
+   endTouchStick(stick);
+  });
+ }
+ node.addEventListener('contextmenu',event=>event.preventDefault());
+}
+bindTouchStick(touch.move);bindTouchStick(touch.aim);
+const handledActionTouches=new Map();
+const TOUCH_CLICK_WINDOW=700;
+function closeTouchPoint(a,event){
+ return Math.hypot(a.x-event.clientX,a.y-event.clientY)<=26;
+}
+window.addEventListener('pointerdown',event=>{
+ const now=performance.now();
+ for(const [id,sample] of handledActionTouches){
+  if(id===event.pointerId||sample.until<now||(sample.released&&closeTouchPoint(sample,event)))handledActionTouches.delete(id);
+ }
+},true);
+function finishActionTouch(event){
+ const sample=handledActionTouches.get(event.pointerId);
+ if(!sample)return;
+ sample.x=event.clientX;sample.y=event.clientY;
+ sample.released=true;sample.until=performance.now()+TOUCH_CLICK_WINDOW;
+}
+window.addEventListener('pointerup',finishActionTouch,true);
+window.addEventListener('pointercancel',finishActionTouch,true);
+window.addEventListener('click',event=>{
+ if(!event.detail)return;
+ const now=performance.now(), exact=Number.isInteger(event.pointerId)?handledActionTouches.get(event.pointerId):null;
+ const fallback=event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents||!event.pointerType;
+ const duplicate=(exact&&exact.until>=now)||(fallback&&[...handledActionTouches.values()]
+  .some(sample=>sample.until>=now&&closeTouchPoint(sample,event)));
+ if(duplicate){event.preventDefault();event.stopImmediatePropagation();}
+},true);
+const touchActions={
+ touchDash:startDash,touchInteract:interact,touchSupply:useQuickSupply,touchSkill:useActiveSkill,touchBag:toggleBag,touchPause:togglePause
+};
+for(const [id,action] of Object.entries(touchActions)){
+ const button=$(id);
+ if(!button)continue;
+ button.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='touch'||!Number.isInteger(event.pointerId)||!canUseTouchControls())return;
+  event.preventDefault();
+  handledActionTouches.set(event.pointerId,{x:event.clientX,y:event.clientY,until:performance.now()+4000});
+  initAudio();action();
+ });
+ button.onclick=event=>{
+  if(!canUseTouchControls())return;
+  if(event?.detail)button.blur();
+  action();
+ };
+}
 let homeView='office';
 let mode='menu', room=-1, map=dock, rooms=[], activeTheme=null, pendingRoom=null, phase='ready', clock=0, runTime=0, shake=0, kills=0, shots=0, toastUntil=0;
 let enemies=[], bullets=[], particles=[], effects=[], drops=[], silverDrops=[], chosen=[], options=[], lootOrder=[], player, backdrop;
@@ -1868,7 +2138,7 @@ function finishSupplyAction(message,focusId){
 function renderSupplyShop(message=''){
  $('supplyItems').innerHTML=SUPPLY_ITEMS.map(item=>{
   const selected=profile.selectedSupply===item.id;
-  const pick=selected?'已设为 Q':'设为 Q';
+  const pick=selected?'已设为快捷':'设为快捷';
   return `<article class="supply-card${selected?' equipped':''}"><canvas id="supply-art-${item.id}" class="supply-art" width="96" height="60" aria-hidden="true"></canvas><h3>${item.name}</h3><p>${item.description}</p><p id="supply-stock-${item.id}" class="supply-meta">库存 ${supplyCount(profile,item.id)} 个</p><div class="supply-item-actions"><button type="button" class="quiet" id="shop-buy-${item.id}" aria-label="购买 ${item.name} · ${item.cost} 金币">购买 · ${item.cost} 金币</button><button type="button" class="quiet supply-choose" id="shop-select-${item.id}" aria-label="${item.name} · ${pick}" ${selected?'disabled':''}>${pick}</button></div></article>`;
  }).join('');
  for(const item of SUPPLY_ITEMS){
@@ -2296,7 +2566,7 @@ function resumeRun(){
  navAt=nav&&Number.isFinite(state.navAt)?state.navAt:0;
  options=Array.isArray(state.options)?state.options.map(index=>MODULES[index]).filter(Boolean):[];
  if(Number.isFinite(state.aim?.x)&&Number.isFinite(state.aim?.y)){mouse.x=state.aim.x;mouse.y=state.aim.y;}
- mouse.held=false;keys.clear();
+ mouse.held=false;keys.clear();resetTouchControls();
  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
  backdrop=makeBackdrop(map);$('shade').hidden=true;
  if(phase==='reward'&&options.length){mode='upgrade';showUpgrade();}
@@ -2481,6 +2751,7 @@ function tickMusic(){
  }
 }
 function updateHUD(){
+ refreshTouchControls();
  const home=mode==='menu';
  $('homeScreen').hidden=!home;$('gameHeading').hidden=home;$('gameLayout').hidden=home;
  updateCheckpointControl();
@@ -2530,7 +2801,8 @@ function updateHUD(){
  const boss=enemies.find(e=>e.hp>0&&isBoss(e));
  const waveStatus=`第 ${wave.number}/${wave.count} 波 · 本房剩余 ${remaining+wave.left} 个敌人`;
  const combat=isCoreRoom()?'躲开机械臂的预警区域，摧毁中央守卫。':boss?`${ENEMY_TYPES[boss.type].name} 已登场 · ${waveStatus}`:waveStatus;
- const next=phase==='combat'?combat:phase==='reward'?'从三项模块中选择一项。':drops.length?'靠近'+(gift?'礼物或补给':'补给')+'按 E 互动，或前往右侧舱门。':'靠近右侧舱门，按 E 进入下一间。';
+ const control=interactionControl();
+ const next=phase==='combat'?combat:phase==='reward'?'从三项模块中选择一项。':drops.length?`靠近${gift?'礼物或补给':'补给'}后${control}，或前往右侧舱门。`:`靠近右侧舱门后${control}进入下一间。`;
  $('objective').textContent=['menu','select'].includes(mode)?'通关当前地图，解锁下一张。':mode==='win'?'地图已通关，武器收藏已保存。':mode==='loss'?'检修中断，可返回办公室。':next;
 }
 const SUPPLY_BURST_RADIUS=104, SUPPLY_BURST_DAMAGE=42;
@@ -2545,10 +2817,11 @@ function refreshBattleSupplies(){
   player.phaseSkillTime>0?'无敌 '+(Math.ceil(player.phaseSkillTime*10)/10).toFixed(1)+' 秒':'';
  const cooldown=player.skillCooldown>0?'冷却 '+Math.ceil(player.skillCooldown)+' 秒':'';
  const status=skill?(boost||cooldown||(skill.id==='shield'&&player.shield?'护盾已生效':'就绪')):'未装备';
- const write=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value;};
+ const write=(id,value)=>{const el=$(id);if(el&&el.textContent!==value)el.textContent=value;};
  write('battleSupplyName',item.name);write('battleRepairStock',packs);write('battleSupplyStatus',supplyStatus);
  $('battleSupplyStatus').hidden=!supplyStatus;
  write('battleSkillName',skill?.name??'主动技能');write('battleSkillStatus',status);
+ write('touchSupplyCount','×'+packs);write('touchSkillInfo',status);
  $('battleRepair').disabled=mode!=='play';$('battleSkill').disabled=mode!=='play';
  $('battleRepair').classList.toggle('buff-active',Boolean(supplyStatus));
  $('battleSkill').classList.toggle('buff-active',Boolean(boost));
@@ -2618,7 +2891,7 @@ function useActiveSkill(){
   break;
  case 'salvo': {
   color='#b9ddff';effectRadius=25;
-  const angle=Math.atan2(mouse.y-p.y,mouse.x-p.x);
+  const angle=inputAngle(p);
   for(const offset of [-.13,0,.13])bullet(p.x,p.y,angle+offset,790,{kind:'rail',damage:SALVO_DAMAGE,pierce:2,color,ttl:1.03});
   break;
  }
@@ -2632,6 +2905,7 @@ function useActiveSkill(){
 $('battleRepair').onclick=event=>{if(event?.detail)event.currentTarget.blur();useQuickSupply();};
 $('battleSkill').onclick=event=>{if(event?.detail)event.currentTarget.blur();useActiveSkill();};
 
+function interactionControl(){return document.body?.classList?.contains?.('touch-mode')?'点「互动」':'按 E';}
 function notice(message){$('toast').textContent=message;$('toast').hidden=false;toastUntil=clock+2.1;}
 function gameOverlay(tag,title,body,button,action){
  $('menu').className='menu compact';
@@ -2656,7 +2930,7 @@ function showThemePicker(){
  $('menu').className='menu compact';
  const skill=skillById(profile.selectedSkill);
  const supply=supplyItemById(profile.selectedSupply);
- $('menu').innerHTML=`<div class="kicker">SHIFT ROUTE</div><h2>选择地图</h2><div class="chapter-choice"><label for="themeChoice">主题地图</label><div class="select-wrap"><select id="themeChoice">${mapLabels(profile)}</select></div><p id="themePreview"></p></div><div id="mapPermit" class="map-permit" hidden><p id="mapPermitInfo"></p><button type="button" class="primary" id="buyMap">金币提前解锁</button></div><p>快捷补给 ${supply.name} ×${supplyCount(profile,supply.id)} · 主动技能 ${skill?.name??'未装备'}</p><button class="primary" id="beginShift">${loadCheckpoint()?'开始新局，替换存档':'开始值夜'}</button>`;
+ $('menu').innerHTML=`<div class="kicker">SHIFT ROUTE</div><h2>选择地图</h2><div class="chapter-choice"><label for="themeChoice">主题地图</label><div class="select-wrap"><select id="themeChoice">${mapLabels(profile)}</select></div><p id="themePreview"></p></div><div id="mapPermit" class="map-permit" hidden><p id="mapPermitInfo"></p><button type="button" class="primary" id="buyMap">金币提前解锁</button></div><p>快捷补给 ${supply.name} ×${supplyCount(profile,supply.id)} · 主动技能 ${skill?.name??'未装备'}</p><button class="primary" id="beginShift">${loadCheckpoint()?'开始新局，替换存档':'开始值夜'}</button><button class="quiet loadout-back" id="cancelThemePicker" type="button">返回办公室</button>`;
  const select=$('themeChoice');
  select.value=THEMES[Math.min(profile.cleared,THEMES.length-1)].tag;
  const preview=()=>{
@@ -2676,6 +2950,7 @@ function showThemePicker(){
  };
  select.onchange=preview;
  $('beginShift').onclick=()=>begin(select.value);
+ $('cancelThemePicker').onclick=showHome;
  $('buyMap').onclick=()=>{
   const tag=select.value;
   const bought=buyMap(tag);
@@ -2753,6 +3028,7 @@ function clearActiveTheme(){
  if(next)queueUnlocks([{kind:'map',id:next.tag}]);
 }
 function enterRoom(index,state=null){
+ resetTouchControls();
  room=index;map=index<0?dock:isCoreRoom(index)?core:rooms[index];
  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
  mode='play';phase=index<0||state?.ready?'ready':'combat';player.x=76;player.y=200;player.dash=0;player.dashLeft=0;player.stepDistance=0;player.inv=Math.max(.45,player.phaseSkillTime);player.zone=null;player.zoneTime=0;player.exposure=0;player.terrainHit=0;player.terrainCharge=activeAdaptation(player)?.charge??0;player.slideX=0;player.slideY=0;if(!state)player.shield=player.shield||player.armor;player.shot=.12;
@@ -2771,7 +3047,7 @@ function enterRoom(index,state=null){
  }
  backdrop=makeBackdrop(map);$('shade').hidden=true;saveCheckpoint();updateHUD();
  if(isCoreRoom())notice('警告 · 反应堆守卫已启动');
- else if(index<0)notice('靠近右侧舱门后按 E');
+ else if(index<0)notice(`靠近右侧舱门后${interactionControl()}`);
 }
 function startWave(){
  const count=Math.ceil(wave.left/(wave.count-wave.number));
@@ -2875,9 +3151,10 @@ function showBag(){
   return `<button class="card ${selected?'selected':''}" data-slot="${i}" ${weapon?'':'disabled'}><b>[${i+1}] ${selected?'使用中':''}</b><strong>${weapon?weaponDisplayName(weapon):'空槽位'}</strong>${weapon?`<small>${weapon.desc}</small>`:''}</button>`;
  }).join('')}</div>`;
  const options=SUPPLY_ITEMS.map(item=>'<option value="'+item.id+'">'+item.name+' · '+supplyCount(profile,item.id)+' 个</option>').join('');
- $('menu').insertAdjacentHTML('beforeend','<label class="bag-quick-supply" for="bagQuickSupply">本局快捷补给（Q）<select id="bagQuickSupply">'+options+'</select><small id="bagQuickSupplyHint"></small></label>');
+ $('menu').insertAdjacentHTML('beforeend','<label class="bag-quick-supply" for="bagQuickSupply">本局快捷补给（Q）<select id="bagQuickSupply">'+options+'</select><small id="bagQuickSupplyHint"></small></label><button class="quiet loadout-back" type="button" id="bagClose">返回战斗</button>');
  const quick=$('bagQuickSupply');quick.value=player.quickSupply;
  $('bagQuickSupplyHint').textContent=supplyItemById(player.quickSupply).description;
+ $('bagClose').onclick=toggleBag;
  quick.onchange=()=>{
   const item=supplyItemById(quick.value);
   if(!item)return;
@@ -2901,7 +3178,7 @@ function dropWeapon(item){
 function openGift(item){
  const outcomes=['shield','energy','weapon','repair'];
  const choice=outcomes[Math.floor(rand(0,player.hp<player.maxHp?4:3))];
- if(choice==='weapon')return dropWeapon(item)+' · 按 E 拾取';
+ if(choice==='weapon')return `${dropWeapon(item)} · ${interactionControl()}拾取`;
  drops=drops.filter(d=>d!==item);
  if(choice==='repair'){
   player.hp=Math.min(player.maxHp,player.hp+3);return '礼物 · 修复至多 3 格生命';
@@ -2916,7 +3193,7 @@ function interact(){
  if(mode!=='play')return;
  const item=drops.filter(d=>dist(player,d)<39).sort((a,b)=>dist(player,a)-dist(player,b))[0];
  if(item?.kind==='chest'||item?.kind==='gift'){
-  const message=item.kind==='gift'?openGift(item):dropWeapon(item)+' · 按 E 拾取';
+  const message=item.kind==='gift'?openGift(item):`${dropWeapon(item)} · ${interactionControl()}拾取`;
   burst(item.x,item.y,'#ffdc96',18,115);notice(message);tone(465,.17,'square',.045,720);if(phase==='ready')saveCheckpoint();updateHUD();return;
  }
  if(item?.kind==='weapon'){
@@ -2968,19 +3245,26 @@ window.addEventListener('keydown',e=>{
  }
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{keys.clear();mouse.held=false;});
+window.addEventListener('blur',()=>{keys.clear();mouse.held=false;resetTouchControls();});
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)return;
+ if(!document.hidden){refreshTouchControls();return;}
+ keys.clear();mouse.held=false;refreshTouchControls();
  if(phase==='combat'&&mode==='play'&&!revealQueue.length)togglePause();
  saveCheckpoint();
 });
 function aim(e){
+ if(e.pointerType==='touch')return;
+ if(touch.aim.id===null)touch.aimAngle=null;
  const r=canvas.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;
 }
 canvas.addEventListener('pointermove',aim);
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0||mode!=='play'||revealQueue.length)return;aim(e);initAudio();mouse.held=true;});
-window.addEventListener('pointerup',e=>{if(e.button===0)mouse.held=false;});
-window.addEventListener('pointercancel',()=>mouse.held=false);
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0||mode!=='play'||revealQueue.length)return;aim(e);initAudio();mouse.held=true;});
+function finishPointer(e){
+ for(const stick of [touch.move,touch.aim])if(stick.id!==null&&stick.id===e.pointerId)endTouchStick(stick);
+ if(e.pointerType!=='touch'&&(e.type==='pointercancel'||e.button===0))mouse.held=false;
+}
+window.addEventListener('pointerup',finishPointer);
+window.addEventListener('pointercancel',finishPointer);
 function circleRect(p,[x,y,w,h]){
  const dx=p.x-clamp(p.x,x,x+w),dy=p.y-clamp(p.y,y,y+h);
  return dx*dx+dy*dy<p.r*p.r;
@@ -3040,8 +3324,8 @@ function pursue(e,direct,step){
 }
 function startDash(){
  if(player.dash>0)return;
- const x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),y=Number(keys.has('KeyS'))-Number(keys.has('KeyW'));
- const angle=x||y?Math.atan2(y,x):player.angle;
+ const {x,y}=inputMove();
+ const angle=x||y?Math.atan2(y,x):inputAngle(player);
  player.dx=Math.cos(angle);player.dy=Math.sin(angle);player.dash=player.dashCd*(player.dashCoolant>0?.5:1);player.dashLeft=.15;player.rammed=new Set();
  player.inv=Math.max(player.inv,.18+player.phase);burst(player.x,player.y,'#9cfabd',12,82);tone(290,.12,'sawtooth',.035,95);
 }
@@ -3423,11 +3707,11 @@ function applyTerrain(dt){
 }
 
 function walk(p,dt){
- const x=Number(keys.has('KeyD'))-Number(keys.has('KeyA')), y=Number(keys.has('KeyS'))-Number(keys.has('KeyW'));
+ const {x,y}=inputMove();
  const zone=zoneAt(p), perk=activeAdaptation(p), rate=zone?.kind==='slow'?(perk?.slow??.5):1;
- const speed=x||y?p.speed*rate/Math.hypot(x,y):0;
+ const speed=p.speed*rate;
  if(zone?.kind==='ice'){
-  const control=Math.min(1,dt*(speed?5.5:1.75)*(perk?.ice??1));
+  const control=Math.min(1,dt*((x||y)?5.5:1.75)*(perk?.ice??1));
   p.slideX+=(x*speed-p.slideX)*control;
   p.slideY+=(y*speed-p.slideY)*control;
  }else{
@@ -3453,7 +3737,7 @@ function update(dt){
  if(wasBoosted&&p.overclock===0)renderWeaponStats(p);
  refreshBattleSupplies();
  runTime+=dt;p.inv=Math.max(0,p.inv-dt);p.flash=Math.max(0,p.flash-dt);p.dash=Math.max(0,p.dash-dt);p.shot-=dt;
- p.angle=Math.atan2(mouse.y-p.y,mouse.x-p.x);
+ p.angle=inputAngle(p);
  if(p.dashLeft>0){
   p.dashLeft-=dt;move(p,p.dx*584*dt,p.dy*584*dt);
   burst(p.x,p.y,'#8ae8aa',1,30);
@@ -3462,7 +3746,8 @@ function update(dt){
  applyTerrain(dt);
  if(mode!=='play')return;
  collectSilver(dt);
- if(mouse.held&&p.shot<=0)shoot();
+ syncTouchAim(p);
+ if((mouse.held||touchShooting())&&p.shot<=0)shoot();
  if(phase==='combat'){
   if(!isCoreRoom()&&clock>=navAt){nav=navigation();navAt=clock+.20;}
   for(const e of enemies){
@@ -3748,7 +4033,7 @@ function door(c,open){
  rect(c,color,611,183,3,34);rect(c,color,604,172,5,3);rect(c,color,604,225,5,3);
  if(open&&!isCoreRoom()){
   poly(c,color,[[596,195],[599,195],[604,200],[599,205],[596,205],[600,200]]);
-  if(player.x>568&&Math.abs(player.y-200)<48)drawPrompt(room===rooms.length-1&&!isFinalTheme(activeTheme)?'E 完成地图':'E 配置下关武器',569,164);
+  if(player.x>568&&Math.abs(player.y-200)<48)drawPrompt(`${interactionControl()}${room===rooms.length-1&&!isFinalTheme(activeTheme)?' 完成地图':' 配置下关武器'}`,569,164);
  }else{
   rect(c,'#4c3933',614,190,9,5);rect(c,'#4c3933',614,205,9,5);
  }
@@ -4018,7 +4303,10 @@ function drawDrops(){
    rect(ctx,'#111a1a',x-12,y-9,24,17);rect(ctx,'#b88852',x-11,y-8,22,14);rect(ctx,'#e8b977',x-10,y-7,20,4);
    rect(ctx,'#774e38',x-9,y+2,18,3);rect(ctx,'#ffe6aa',x-2,y-3,4,6);
   }else{ctx.save();ctx.translate(x,y+lift);drawGun(ctx,item.weapon);ctx.restore();}
-  if(dist(player,item)<39)drawPrompt(item.kind==='chest'?'E 开启补给箱':item.kind==='gift'?'E 拆开礼物':`E ${player.bag.length===bagSize(player.level)?'替换':'拾取'} · ${item.weapon.name}`,x,y-23);
+  if(dist(player,item)<39){
+   const action=item.kind==='chest'?'开启补给箱':item.kind==='gift'?'拆开礼物':`${player.bag.length===bagSize(player.level)?'替换':'拾取'} · ${item.weapon.name}`;
+   drawPrompt(`${interactionControl()} ${action}`,x,y-23);
+  }
  }
 }
 function drawBullets(){
@@ -4104,7 +4392,7 @@ function render(dt){
   ctx.font='700 9px system-ui';ctx.textAlign='center';ctx.fillStyle='#fbd7c9';ctx.fillText(`${spec.rank==='mini'?'小首领':'首领'} · ${spec.name}`,320,21);
  }
  if(!demo&&mode==='play'){
-  const x=Math.round(mouse.x),y=Math.round(mouse.y);
+  const x=Math.round(touch.aimAngle===null?mouse.x:clamp(mouse.x,8,W-8)),y=Math.round(touch.aimAngle===null?mouse.y:clamp(mouse.y,8,H-8));
   for(const [ox,oy,w,h] of [[-7,0,4,1],[4,0,4,1],[0,-7,1,4],[0,4,1,4]])rect(ctx,player.weapon.color,x+ox,y+oy,w,h);
  }
 }
@@ -4300,7 +4588,7 @@ function queueUnlocks(entries,returnFocus=document.activeElement){
  revealQueue.push(...entries);
  if(waiting)return;
  revealsShown=0;revealReturnFocus=returnFocus;
- keys.clear();mouse.held=false;
+ keys.clear();mouse.held=false;refreshTouchControls();
  dialog.showModal();
  renderUnlock();
 }
@@ -4375,7 +4663,7 @@ function closeUnlock(){
  if(!revealQueue.length)return;
  revealQueue.shift();revealsShown++;
  if(revealQueue.length){renderUnlock();return;}
- $('revealDialog').close();
+ $('revealDialog').close();refreshTouchControls();
  if(revealReturnFocus?.isConnected&&revealReturnFocus.getClientRects().length)revealReturnFocus.focus();
 }
 $('revealNext').onclick=closeUnlock;

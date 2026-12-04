@@ -6,7 +6,7 @@ An original pixel-art, top-down roguelite shooter. Take control of a repair robo
 
 ## Play
 
-[Play online on GitHub Pages](https://aidenyangaoxiang.github.io/nightshift-foundry/). No account or installation is needed. To play offline, clone or download this repository and open `index.html` in a desktop browser. The game uses Canvas and Web Audio and runs without a build step or package installation.
+[Play online on GitHub Pages](https://aidenyangaoxiang.github.io/nightshift-foundry/). The same page works in desktop and mobile browsers. No account or installation is needed. To play offline, clone or download this repository and open `index.html` in a browser. The game uses Canvas and Web Audio and runs without a build step or package installation.
 
 | Action | Control |
 | --- | --- |
@@ -19,6 +19,8 @@ An original pixel-art, top-down roguelite shooter. Take control of a repair robo
 | Open or close the backpack | B |
 | Switch weapons | 1–6 |
 | Pause, then save and return to the office | Esc |
+
+On a touchscreen, use the left stick to move. Drag the right stick to aim and fire, and release it to stop firing. Tap the action buttons to dash, interact, use a supply or skill, open the backpack, or pause. The touch layout supports portrait and landscape. Saves stay in the browser and on the device where you play.
 
 ## Chapters and combat
 
