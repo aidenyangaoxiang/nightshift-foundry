@@ -20,7 +20,17 @@ An original pixel-art, top-down roguelite shooter. Take control of a repair robo
 | Switch weapons | 1–6 |
 | Pause, then save and return to the office | Esc |
 
-On a touchscreen, use the left stick to move. Drag the right stick to aim and fire, and release it to stop firing. Tap the action buttons to dash, interact, use a supply or skill, open the backpack, or pause. The touch layout supports portrait and landscape. Saves stay in the browser and on the device where you play.
+On a touchscreen, use the left stick to move. Drag the right stick to aim and fire, and release it to stop firing. Tap the action buttons to dash, interact, use a supply or skill, open the backpack, or pause. Combat fills the available screen and opens with a landscape layout. The game requests full screen and landscape when the browser supports those features. Mobile catalogs use on-screen page buttons. Saves stay in the browser and on the device where you play.
+
+## Offline LAN co-op
+
+Connect up to four players to the same local network. The host computer needs Node.js 18 or later. Start the game server with `Start LAN.command` on macOS, `Start LAN.cmd` on Windows, or `node lan-server.mjs` from this folder. The server serves the game files locally and has no package dependencies.
+
+1. On the host computer, open `http://localhost:4310` and choose **局域网联机** in the office.
+2. Create a room. Share the LAN address shown in the lobby and its six-digit room code.
+3. Other players open the LAN address in their browsers and use the room code to join. The host selects the route and confirms room transitions and module choices.
+
+Keep the server and the host's game tab open while playing. Each guest controls a separate robot and can move, aim, shoot, dash, and interact with nearby items. Co-op runs use temporary progress and keep each player's solo save in their own browser. The public GitHub Pages link serves single-player play. Use the address from your local host for co-op.
 
 ## Chapters and combat
 
